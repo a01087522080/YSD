@@ -1,0 +1,195 @@
+<title>전남광주 포스터</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;500;800;900&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: 2:3 poster. Sky dyed deep 쪽빛 at top, 무등산 ridges and a 황토 sun in the middle,
+   다도해 islands on a sea that pales downward like cloth lifted out of the indigo vat;
+   vertical title on the right edge, quiet text block on undyed 무명 at the foot. */
+:root {
+  --jjok-deep: #13254a;   /* 쪽 deepest dip */
+  --jjok: #1f3d73;        /* 쪽빛 */
+  --jjok-mid: #4a74a8;    /* 쪽물 */
+  --jjok-pale: #c7d7e8;   /* 옅은 쪽물 */
+  --mumyeong: #eef1ee;    /* 무명 undyed cotton */
+  --hwangto: #d9a23a;     /* 황토 / 빛 */
+  --ink: #142038;
+  --font-display: "Hahmlet", "Noto Serif KR", "Nanum Myeongjo", serif;
+  --font-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: dark;
+}
+html, body { min-height: 100%; }
+body {
+  background: #0d1a35;
+  color: var(--mumyeong);
+  font-family: var(--font-body);
+  word-break: keep-all;
+  display: grid;
+  place-items: center;
+  padding-block: 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+.poster {
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, calc((100vh - 48px) * 2 / 3), 760px);
+  aspect-ratio: 2 / 3;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--mumyeong);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .6);
+}
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.title {
+  position: absolute;
+  top: 5cqw;
+  right: 5.5cqw;
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 19cqw;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--mumyeong);
+}
+.title span { display: block; }
+.title .gwangju { margin-top: 3cqw; color: var(--hwangto); }
+
+.kicker {
+  position: absolute;
+  top: 6.5cqw;
+  left: 6cqw;
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 3.1cqw;
+  letter-spacing: 0.35em;
+  color: var(--jjok-pale);
+}
+
+.foot {
+  position: absolute;
+  left: 6cqw;
+  right: 6cqw;
+  bottom: 6cqw;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 4cqw;
+  align-items: end;
+}
+.foot h2 {
+  margin: 0 0 2.2cqw;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 6.4cqw;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--jjok-deep);
+}
+.foot p {
+  margin: 0;
+  font-size: 2.55cqw;
+  line-height: 1.75;
+  max-width: 34em;
+  color: var(--ink);
+}
+.facts {
+  margin: 0;
+  display: grid;
+  gap: 1.8cqw;
+}
+.facts div { display: grid; gap: .3cqw; }
+.facts dt { font-size: 2.1cqw; color: var(--jjok-mid); letter-spacing: .04em; }
+.facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 4cqw;
+  line-height: 1.1;
+  color: var(--jjok-deep);
+  font-variant-numeric: tabular-nums;
+}
+.facts dd small { font-size: .55em; font-weight: 500; margin-left: .15em; }
+
+.sun { transform-box: fill-box; transform-origin: center; animation: rise 2.4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rise { from { transform: translateY(18%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sun { animation: none; } }
+</style>
+
+<main class="poster" aria-label="전남광주 포스터">
+  <svg class="scene" id="scene" viewBox="0 0 1000 1500" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+  <p class="kicker">빛고을에서 다도해까지</p>
+
+  <h1 class="title"><span>전남</span><span class="gwangju">광주</span></h1>
+
+  <section class="foot">
+    <div>
+      <h2>무등산의 빛이 남도 바다에 닿는 곳</h2>
+      <p>광주의 빛과 전라남도의 산, 들, 섬이 한 이름으로 이어집니다. 쪽물을 여러 번 들이듯, 같은 땅의 이야기가 더 깊은 빛깔이 됩니다.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>시·군·구</dt><dd>27<small>곳</small></dd></div>
+      <div><dt>남도의 섬</dt><dd>2,000<small>여 개</small></dd></div>
+      <div><dt>무등산 천왕봉</dt><dd>1,187<small>m</small></dd></div>
+    </dl>
+  </section>
+</main>
+
+<script>
+(function () {
+  const svg = document.getElementById('scene');
+  const NS = 'http://www.w3.org/2000/svg';
+  const css = getComputedStyle(document.documentElement);
+  const v = n => css.getPropertyValue(n).trim();
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+
+  // seeded random so the composition is the same on every load
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+  // a band with a softly wavering top edge, like a dye line on cloth
+  function band(y, color, amp, freq, phase) {
+    let d = `M0 ${y}`;
+    for (let x = 0; x <= 1000; x += 20) d += ` L${x} ${(y + Math.sin(x / 1000 * Math.PI * freq + phase) * amp).toFixed(1)}`;
+    d += ' L1000 1500 L0 1500 Z';
+    el('path', { d, fill: color });
+  }
+
+  // sky: graded dips from deepest at top
+  const sky = ['#13254a', '#172c56', '#1b3361', '#1f3a6c'];
+  sky.forEach((c, i) => band(i * 150, c, i ? 6 : 0, 2 + i, i));
+
+  // 빛 — the sun of 빛고을
+  el('circle', { class: 'sun', cx: 300, cy: 540, r: 118, fill: v('--hwangto') });
+
+  // 무등산: broad, rounded massif with three gentle summits, back ridge then front
+  el('path', { fill: '#2b4d85', d: 'M0 640 C120 600 180 560 260 545 C330 530 380 470 450 455 C500 445 520 420 560 418 C600 416 615 440 650 446 C720 458 760 520 840 548 C900 568 950 590 1000 600 L1000 1500 L0 1500 Z' });
+  el('path', { fill: '#1b3563', d: 'M0 700 C90 680 150 650 230 640 C300 630 330 600 380 598 C440 596 470 640 540 650 C620 662 680 620 760 630 C840 640 900 680 1000 690 L1000 1500 L0 1500 Z' });
+
+  // sea: paler with each band, cloth lifted out of the vat
+  const sea = ['#2e568c', '#3e679d', '#5580b3', '#7398c2', '#9db8d6', '#c7d7e8'];
+  sea.forEach((c, i) => band(760 + i * 46, c, 3 + i, 3 + i * .7, i * 1.3));
+
+  // 다도해: islands scattered on the sea, larger toward the viewer
+  for (let i = 0; i < 46; i++) {
+    const t = rnd();
+    const y = 772 + t * t * 230;
+    const w = 10 + t * 70 + rnd() * 30;
+    const h = w * (0.22 + rnd() * .18);
+    const x = rnd() * 1000;
+    el('path', { fill: t > .7 ? '#1b3563' : '#24447a', d: `M${x - w / 2} ${y} Q${x - w * .15} ${y - h * 1.3} ${x + w * .1} ${y - h} Q${x + w * .35} ${y - h * .7} ${x + w / 2} ${y} Z` });
+  }
+
+  // undyed 무명 ground for the text block
+  band(1040, v('--mumyeong'), 5, 2.5, .4);
+})();
+</script>
