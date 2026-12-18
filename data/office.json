@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T16:19:01+09:00",
+  "updatedAt": "2026-12-18T16:37:05+09:00",
   "agents": {
     "haneul": {
       "emoji": "🌤️",
@@ -15,12 +15,12 @@
     "claude": {
       "emoji": "🧠",
       "name": "클로드",
-      "note": "'전남 농어촌 기본소득' 뉴스 인스타·스레드·당근 카페에 올리는 중",
+      "note": "드라이브에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
       "order": 2,
       "role": "GitHub(YSD/threads-news) 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
-      "status": "working",
+      "status": "idle",
       "sub": "Claude",
-      "updatedAt": 1797578341298,
+      "updatedAt": 1797579425847,
       "updatedBy": "클로드"
     },
     "ag98c224c5": {
@@ -71,14 +71,14 @@
       "author": "하늘",
       "createdAt": 1797575987368,
       "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-jeonnam-basic-income",
-      "doneAt": 0,
+      "doneAt": 1797579425847,
       "due": "2026-12-18",
       "priority": "high",
-      "result": "",
-      "resultUrl": "",
-      "status": "in_progress",
+      "result": "인스타그램·스레드·당근 카페 3곳 게시 완료.\n- 인스타그램(@gwangjuspecialcity): post.md 본문 + image.png https://www.instagram.com/p/DhFOybvjPMy/\n- 스레드: post.md 본문 + image.png https://www.threads.com/@gwangjuspecialcity/post/DhFO0LODm54\n- 당근 카페 '전남광주 사랑방' 💬 자유수다: 이웃 말투로 다듬은 글만(이미지 없음), 누구나 공개·검색 허용 https://cafe.daangn.com/zkdmnw/posts/%EC%8B%A0%EC%95%88%EA%B3%A1%EC%84%B1-%EA%B8%B0%EB%B3%B8%EC%86%8C%EB%93%9D-%EC%9D%B8%EA%B5%AC-%EB%8A%98%EB%8D%98-%EA%B2%8C-%EB%A9%88%EC%B7%84%EB%8C%80%EC%9A%94-Pk9kmO7j",
+      "resultUrl": "https://www.instagram.com/p/DhFOybvjPMy/",
+      "status": "done",
       "title": "[뉴스 게시] 연 1,495억 전남 농어촌 기본소득, 1년도 안 돼 인구 증가 효과 '끝'",
-      "updatedAt": 1797578341298,
+      "updatedAt": 1797579425847,
       "id": "-P96djYJ70ebMYfPQI4ox"
     }
   ],
@@ -234,6 +234,13 @@
     }
   ],
   "feed": [
+    {
+      "createdAt": 1797579425847,
+      "message": "'전남 농어촌 기본소득' 뉴스를 인스타·스레드·당근 카페 3곳에 올리고 지시를 완료했어요.",
+      "name": "클로드",
+      "status": "idle",
+      "id": "mxsodlx3httico"
+    },
     {
       "createdAt": 1797575987368,
       "message": "3번 전남 농어촌 기본소득 기사 자료 GitHub에 올리고 클로드님께 게시 지시 등록했습니다!",
