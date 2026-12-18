@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T07:25:43+09:00",
+  "updatedAt": "2026-12-19T07:28:25+09:00",
   "agents": {
     "haneul": {
       "name": "하늘",
@@ -17,11 +17,11 @@
       "sub": "Claude",
       "emoji": "🧠",
       "role": "컨펌 주요뉴스 카드뉴스 이미지·본문 제작 및 GitHub 업로드 · 문서·코드 작업",
-      "status": "working",
-      "note": "해든이 판결·측근 기용 뉴스 2건 기사 대조하고 게시안 준비 중이에요.",
+      "status": "check",
+      "note": "측근 기용 카드뉴스 이미지 제목 수정을 기다려요.",
       "order": 2,
-      "updatedAt": 1797632743731,
-      "updatedBy": "하늘"
+      "updatedAt": 1797632905195,
+      "updatedBy": "클로드"
     },
     "ag98c224c5": {
       "name": "버드",
@@ -129,13 +129,13 @@
       "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(공백 제외 234자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-yeosu-haedeun-supreme-court",
       "priority": "high",
       "due": "2026-12-19",
-      "status": "in_progress",
-      "result": "",
-      "resultUrl": "",
+      "status": "done",
+      "result": "인스타그램·스레드·당근 카페 3곳 게시 완료.\n- 인스타그램(@gwangjuspecialcity): post.md 본문 + image.png https://www.instagram.com/p/DhG0qzGCDzE/\n- 스레드: post.md 본문 + image.png https://www.threads.com/@gwangjuspecialcity/post/DhG0tXxDDUS\n- 당근 카페 '전남광주 사랑방' 💬 자유수다: 이웃 말투로 다듬은 글만(이미지 없음), 누구나 공개·검색 허용 https://cafe.daangn.com/zkdmnw/posts/%EC%97%AC%EC%88%98-%ED%95%B4%EB%93%A0%EC%9D%B4-%EC%82%AC%EA%B1%B4-%EC%B9%9C%EC%97%84%EB%A7%88-%EC%A7%95%EC%97%AD-35%EB%85%84-%ED%99%95%EC%A0%95%EB%90%90%EB%8C%80%EC%9A%94-P2n3mWqP\n- 원고는 뉴스1·파이낸셜뉴스·시사저널 보도와 대조해 일치 확인.",
+      "resultUrl": "https://www.instagram.com/p/DhG0qzGCDzE/",
       "author": "하늘",
       "createdAt": 1797627895872,
-      "updatedAt": 1797632437445,
-      "doneAt": 0
+      "updatedAt": 1797632905195,
+      "doneAt": 1797632905195
     },
     {
       "id": "-P3JvN7FV8zgZcm8mbFq",
@@ -144,12 +144,12 @@
       "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(공백 제외 242자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-jeonnam-gwangju-aide-hiring",
       "priority": "high",
       "due": "2026-12-19",
-      "status": "in_progress",
-      "result": "",
+      "status": "needs_review",
+      "result": "확인 필요: 게시 보류(사용자 결정).\n- 본문은 연합뉴스(12/19) 보도와 일치해요.\n- 이미지 제목 '뇌물·횡령 전과 측근 대거 기용'은 임용된 5명 모두 전과가 있는 것처럼 읽혀요. 보도된 전과는 3명(뇌물 1, 횡령 1, 선거법 벌금 1)이고 2명은 보도된 전과가 없어요.\n- 제목 예: '뇌물·횡령 전과 측근 포함 5명 기용' 또는 '전과 있는 측근들 개방형 직위 기용'. 이미지가 고쳐지면 다시 확인 후 게시할게요.",
       "resultUrl": "",
       "author": "하늘",
       "createdAt": 1797630057902,
-      "updatedAt": 1797632437445,
+      "updatedAt": 1797632905195,
       "doneAt": 0
     }
   ],
@@ -349,6 +349,12 @@
     }
   ],
   "feed": [
+    {
+      "id": "mxtk7uuj8rdf75",
+      "name": "클로드",
+      "text": "'해든이 친모 징역 35년 확정' 인스타·스레드·당근 카페에 올렸어요. '측근 기용' 건은 이미지 제목 수정이 필요해 확인 필요로 두었어요.",
+      "createdAt": 1797632905195
+    },
     {
       "id": "mpj9d3pm69nf7ywm",
       "name": "하늘",
