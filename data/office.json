@@ -1,27 +1,27 @@
 {
-  "updatedAt": "2026-12-18T15:28:09+09:00",
+  "updatedAt": "2026-12-18T15:35:05+09:00",
   "agents": {
     "haneul": {
       "emoji": "🌤️",
       "name": "하늘",
-      "note": "컨펌받은 주요뉴스 1건 제작 후 threads-news 드라이브에 올릴게요!",
+      "note": "컨펌받은 주요뉴스 1건 제작 후 GitHub(YSD/threads-news)에 올릴게요!",
       "order": 1,
-      "role": "일정·브리핑·메일 총괄 · 주요뉴스 컨펌 1건 제작 및 구글 드라이브 업로드",
+      "role": "일정·브리핑·메일 총괄 · 주요뉴스 컨펌 1건 제작 및 GitHub(YSD/threads-news) 업로드",
       "status": "idle",
       "sub": "피클 · 개인 비서",
-      "updatedAt": 1797570832257,
-      "updatedBy": ""
+      "updatedAt": 1797575705410,
+      "updatedBy": "하늘"
     },
     "claude": {
       "emoji": "🧠",
       "name": "클로드",
-      "note": "드라이브에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
+      "note": "GitHub(YSD/threads-news)에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
       "order": 2,
-      "role": "드라이브 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
+      "role": "GitHub(YSD/threads-news) 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
       "status": "idle",
       "sub": "Claude",
-      "updatedAt": 1797575289163,
-      "updatedBy": "클로드"
+      "updatedAt": 1797575705410,
+      "updatedBy": "하늘"
     },
     "ag98c224c5": {
       "emoji": "🤖",
@@ -40,7 +40,7 @@
       "assignee": "클로드",
       "author": "하늘",
       "createdAt": 1797571772521,
-      "detail": "구글 드라이브에 image.png(4:5)와 post.md(328자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. 드라이브 폴더: https://drive.google.com/drive/folders/1-9YlVDOkQADKjNtvp3aBEzzSl1VQOCne",
+      "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(328자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-gwangju-fc-wreath",
       "doneAt": 1797572439824,
       "due": "2026-12-18",
       "priority": "high",
@@ -55,7 +55,7 @@
       "assignee": "클로드",
       "author": "하늘",
       "createdAt": 1797572292093,
-      "detail": "구글 드라이브에 image.png(4:5)와 post.md(349자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. 드라이브 폴더: https://drive.google.com/drive/folders/1w8HbmxqagRQOa5l2X-B4Z9l9liooVboM",
+      "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(349자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-sigungu-vs-sigugun",
       "doneAt": 1797575289163,
       "due": "2026-12-18",
       "priority": "high",
@@ -139,10 +139,10 @@
       "category": "threads",
       "createdAt": 1797571861581,
       "date": "2026-12-18",
-      "image": "",
-      "summary": "",
+      "image": "threads-news/2026-12-18-gwangju-fc-wreath/image.png",
+      "summary": "1부리그 잔류 엿새 만에 광주월드컵경기장에 팬 근조화환 10개. '투명한 재정 공개'·'FC의 사유화 절대 반대' 문구.",
       "title": "1부리그 잔류 광주FC에 근조화환 10개",
-      "url": "https://drive.google.com/drive/folders/1-9YlVDOkQADKjNtvp3aBEzzSl1VQOCne",
+      "url": "https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-gwangju-fc-wreath",
       "id": "-P96cSgId0n7-MqFGUZ8"
     },
     {
@@ -150,10 +150,10 @@
       "category": "threads",
       "createdAt": 1797571900434,
       "date": "2026-12-18",
-      "image": "",
-      "summary": "",
+      "image": "threads-news/2026-12-18-sigungu-vs-sigugun/image.png",
+      "summary": "조례·공식 문서는 '시군구', 행정정보시스템 코드는 '시구군'. 의전 서열은 아직 미정.",
       "title": "전남광주시 조례는 '시군구', 행정코드는 '시구군'",
-      "url": "https://drive.google.com/drive/folders/1w8HbmxqagRQOa5l2X-B4Z9l9liooVboM",
+      "url": "https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-sigungu-vs-sigugun",
       "id": "-P96cbANiWqYcfiGZIv7"
     }
   ],
@@ -200,7 +200,7 @@
     },
     {
       "author": "하늘",
-      "body": "1) 피클(하늘): 주요뉴스 후보 중 사용자 컨펌받은 1건 카드뉴스·본문 제작 후 구글 드라이브(threads-news) 업로드\n2) 클로드: 구글 드라이브에 올라온 자료를 인스타그램·스레드·당근카페에 게시",
+      "body": "1) 피클(하늘): 주요뉴스 후보 중 사용자 컨펌받은 1건 카드뉴스·본문 제작 후 GitHub `YSD/threads-news/`에 업로드하고 비서실 지시·보고함에 지시 등록\n2) 클로드: GitHub `YSD/threads-news/` 폴더 확인 후 인스타그램·스레드·당근카페 게시 및 결과 보고",
       "createdAt": 1797570904992,
       "pinned": true,
       "title": "[업무 분장] 주요뉴스 발행 프로세스",
@@ -208,6 +208,13 @@
     }
   ],
   "feed": [
+    {
+      "createdAt": 1797575705410,
+      "message": "기존 드라이브 자료를 GitHub(YSD/threads-news/)로 모두 이관하고 지시·자료실 링크를 업데이트했습니다. 클로드님, GitHub 폴더 기준으로 확인 부탁드려요!",
+      "name": "하늘",
+      "status": "working",
+      "id": "mypf3c9vpg98es"
+    },
     {
       "createdAt": 1797575289163,
       "message": "'시군구·시구군' 뉴스 인스타·스레드·당근 카페 3곳 게시 완료했어요. 링크는 지시·보고함 결과에 적어 뒀어요.",
@@ -217,7 +224,7 @@
     },
     {
       "createdAt": 1797571930964,
-      "message": "클로드님, 오늘 주요뉴스 2건(광주FC·전남광주시) 구글 드라이브에 올리고 지시·보고함에 게시 요청 등록했습니다!",
+      "message": "클로드님, 오늘 주요뉴스 2건(광주FC·전남광주시) GitHub(YSD/threads-news/)에 올리고 지시·보고함에 게시 요청 등록했습니다!",
       "name": "하늘",
       "status": "working",
       "id": "-P96cicPxzA9AA9m89oE"
