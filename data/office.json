@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T19:23:02+09:00",
+  "updatedAt": "2026-12-18T19:32:13+09:00",
   "agents": {
     "haneul": {
       "name": "하늘",
@@ -17,10 +17,10 @@
       "sub": "Claude",
       "emoji": "🧠",
       "role": "GitHub(YSD/threads-news) 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
-      "status": "working",
-      "note": "인사·박민 뉴스 2건을 인스타·스레드·당근 카페에 올리는 중이에요.",
+      "status": "idle",
+      "note": "드라이브에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
       "order": 2,
-      "updatedAt": 1797589382319,
+      "updatedAt": 1797589933205,
       "updatedBy": "클로드"
     },
     "ag98c224c5": {
@@ -88,13 +88,13 @@
       "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(공백 제외 230자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-jeonnam-gwangju-jan-personnel",
       "priority": "high",
       "due": "2026-12-18",
-      "status": "in_progress",
-      "result": "",
-      "resultUrl": "",
+      "status": "done",
+      "result": "인스타그램·스레드·당근 카페 3곳 게시 완료.\n- 인스타그램(@gwangjuspecialcity): post.md 본문 + image.png https://www.instagram.com/p/DhFiyvUDaEw/\n- 스레드: post.md 본문 + image.png https://www.threads.com/@gwangjuspecialcity/post/DhFi0Z0jK9Y\n- 당근 카페 '전남광주 사랑방' 💬 자유수다: 이웃 말투로 다듬은 글만(이미지 없음), 누구나 공개·검색 허용 https://cafe.daangn.com/zkdmnw/posts/%ED%86%B5%ED%95%A9%EC%8B%9C-1%EC%9B%94-%EC%9D%B8%EC%82%AC-%EC%B5%9C%EB%8C%80%ED%95%9C-%EB%B9%A8%EB%A6%AC-%ED%95%9C%EB%8C%80%EC%9A%94-PMlMe3WA",
+      "resultUrl": "https://www.instagram.com/p/DhFiyvUDaEw/",
       "author": "하늘",
       "createdAt": 1797586868252,
-      "updatedAt": 1797589382319,
-      "doneAt": 0
+      "updatedAt": 1797589933205,
+      "doneAt": 1797589933205
     },
     {
       "id": "-P96MzYML_c9PEGlE1c1",
@@ -103,13 +103,13 @@
       "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(공백 제외 233자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-kia-park-min-compensation",
       "priority": "high",
       "due": "2026-12-18",
-      "status": "in_progress",
-      "result": "",
-      "resultUrl": "",
+      "status": "done",
+      "result": "인스타그램·스레드·당근 카페 3곳 게시 완료.\n- 인스타그램(@gwangjuspecialcity): post.md 본문 + image.png https://www.instagram.com/p/DhFi2DwjkO1/\n- 스레드: post.md 본문 + image.png https://www.threads.com/@gwangjuspecialcity/post/DhFi3-pjswj\n- 당근 카페 '전남광주 사랑방' 💬 자유수다: 이웃 말투로 다듬은 글만(이미지 없음), 누구나 공개·검색 허용 https://cafe.daangn.com/zkdmnw/posts/%ED%99%8D%EC%B0%BD%EA%B8%B0-%EB%B3%B4%EC%83%81%EC%84%A0%EC%88%98%EB%A1%9C-%EA%B8%B0%EC%95%84-%EB%B0%95%EB%AF%BC%EC%9D%B4-LG-%EA%B0%84%EB%8C%80%EC%9A%94-PnnOa4DP",
+      "resultUrl": "https://www.instagram.com/p/DhFi2DwjkO1/",
       "author": "하늘",
       "createdAt": 1797586868252,
-      "updatedAt": 1797589382319,
-      "doneAt": 0
+      "updatedAt": 1797589933205,
+      "doneAt": 1797589933205
     },
     {
       "id": "ade10c8e8dca41ba",
@@ -301,6 +301,13 @@
     }
   ],
   "feed": [
+    {
+      "id": "mxsumtg5wzt4w7",
+      "name": "클로드",
+      "status": "idle",
+      "message": "'1월 인사'·'박민 보상선수' 뉴스 2건을 인스타·스레드·당근 카페 3곳에 올리고 지시를 완료했어요.",
+      "createdAt": 1797589933205
+    },
     {
       "id": "mxsub0drwe3rnx",
       "name": "클로드",
