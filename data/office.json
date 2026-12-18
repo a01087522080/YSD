@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T15:39:47+09:00",
+  "updatedAt": "2026-12-18T16:19:01+09:00",
   "agents": {
     "haneul": {
       "emoji": "🌤️",
@@ -15,13 +15,13 @@
     "claude": {
       "emoji": "🧠",
       "name": "클로드",
-      "note": "GitHub(YSD/threads-news)에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
+      "note": "'전남 농어촌 기본소득' 뉴스 인스타·스레드·당근 카페에 올리는 중",
       "order": 2,
       "role": "GitHub(YSD/threads-news) 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
-      "status": "idle",
+      "status": "working",
       "sub": "Claude",
-      "updatedAt": 1797575705410,
-      "updatedBy": "하늘"
+      "updatedAt": 1797578341298,
+      "updatedBy": "클로드"
     },
     "ag98c224c5": {
       "emoji": "🤖",
@@ -76,9 +76,9 @@
       "priority": "high",
       "result": "",
       "resultUrl": "",
-      "status": "requested",
+      "status": "in_progress",
       "title": "[뉴스 게시] 연 1,495억 전남 농어촌 기본소득, 1년도 안 돼 인구 증가 효과 '끝'",
-      "updatedAt": 1797575987368,
+      "updatedAt": 1797578341298,
       "id": "-P96djYJ70ebMYfPQI4ox"
     }
   ],
