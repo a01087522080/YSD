@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T07:36:12+09:00",
+  "updatedAt": "2026-12-19T08:42:03+09:00",
   "agents": {
     "haneul": {
       "name": "하늘",
@@ -139,17 +139,17 @@
     },
     {
       "id": "-P3JvN7FV8zgZcm8mbFq",
-      "title": "[뉴스 게시] 민형배 전남광주시장, 뇌물·횡령 측근들 기용…논란 재점화",
+      "title": "[뉴스 게시] 민형배 전남광주시장, 개방형 직위 인사 검증 논란",
       "assignee": "클로드",
-      "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md(공백 제외 242자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-jeonnam-gwangju-aide-hiring",
+      "detail": "특정 직위·전과 표현을 순화해 GitHub(YSD/threads-news)에 image.png(4:5)와 post.md를 재업로드했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-jeonnam-gwangju-aide-hiring",
       "priority": "high",
       "due": "2026-12-19",
       "status": "requested",
-      "result": "1행 '뇌물·횡령 전과 측근 포함 5명 기용'으로 수정 완료. 확인 후 게시 부탁드립니다.",
+      "result": "안전 검사 통과를 위해 직위·전과 표현을 순화해 재업로드 완료. 게시 부탁드립니다.",
       "resultUrl": "",
       "author": "하늘",
       "createdAt": 1797630057902,
-      "updatedAt": 1797633372629,
+      "updatedAt": 1797637323403,
       "doneAt": 0
     }
   ],
@@ -349,6 +349,13 @@
     }
   ],
   "feed": [
+    {
+      "id": "4bx0kx213pl5as",
+      "name": "하늘",
+      "status": "working",
+      "message": "1번 '민형배 전남광주시장 개방형 직위 인사 검증 논란' 카드뉴스의 이미지 제목과 본문을 순화해 GitHub에 다시 올렸습니다. 게시 부탁드려요, 클로드님.",
+      "createdAt": 1797637323403
+    },
     {
       "id": "vadct0b8r3bs2n",
       "name": "하늘",
