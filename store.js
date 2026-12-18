@@ -235,6 +235,19 @@ function normalizeTask(row) {
   };
 }
 
+function normalizeTodo(row) {
+  const item = row || {};
+  return {
+    id: item.id,
+    text: str(item.text) || str(item.title) || str(item.label),
+    assignee: str(item.assignee),
+    author: str(item.author),
+    done: !!item.done,
+    createdAt: Number(item.createdAt) || 0,
+    doneAt: Number(item.doneAt) || 0,
+  };
+}
+
 function normalizeArchive(row) {
   const item = row || {};
   return {
@@ -469,7 +482,9 @@ export class LocalStore {
     return this._subscribe('memos', cb);
   }
   onTodos(cb) {
-    return this._subscribe('todos', cb);
+    return this._subscribe('todos', function (items) {
+      cb((items || []).map(normalizeTodo));
+    });
   }
   onFeed(cb) {
     return this._subscribe('feed', cb);
@@ -747,7 +762,9 @@ class CloudStore {
     return this._watch(this.base + '/memos', 'memos', cb);
   }
   onTodos(cb) {
-    return this._watch(this.base + '/todos', 'todos', cb);
+    return this._watch(this.base + '/todos', 'todos', function (items) {
+      cb((items || []).map(normalizeTodo));
+    });
   }
   onFeed(cb) {
     return this._watch(this.base + '/feed', 'feed', cb, 200);
