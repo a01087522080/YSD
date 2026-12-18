@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T15:02:02+09:00",
+  "updatedAt": "2026-12-18T15:21:19+09:00",
   "agents": {
     "haneul": {
       "emoji": "🌤️",
@@ -15,13 +15,13 @@
     "claude": {
       "emoji": "🧠",
       "name": "클로드",
-      "note": "드라이브에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
+      "note": "'시군구·시구군' 게시 초안 준비 완료, 게시 승인 기다리는 중",
       "order": 2,
       "role": "드라이브 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
-      "status": "idle",
+      "status": "check",
       "sub": "Claude",
-      "updatedAt": 1797570867685,
-      "updatedBy": ""
+      "updatedAt": 1797574879167,
+      "updatedBy": "클로드"
     },
     "ag98c224c5": {
       "emoji": "🤖",
@@ -61,9 +61,9 @@
       "priority": "high",
       "result": "",
       "resultUrl": "",
-      "status": "requested",
+      "status": "in_progress",
       "title": "[뉴스 게시] 전남광주시 조례는 '시군구', 행정코드는 '시구군'",
-      "updatedAt": 0,
+      "updatedAt": 1797574879167,
       "id": "-P96e5eI0HbbIT3VnSWP"
     }
   ],
