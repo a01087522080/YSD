@@ -1,0 +1,233 @@
+{
+  "updatedAt": "2026-12-18T15:02:02+09:00",
+  "agents": {
+    "haneul": {
+      "emoji": "🌤️",
+      "name": "하늘",
+      "note": "컨펌받은 주요뉴스 1건 제작 후 threads-news 드라이브에 올릴게요!",
+      "order": 1,
+      "role": "일정·브리핑·메일 총괄 · 주요뉴스 컨펌 1건 제작 및 구글 드라이브 업로드",
+      "status": "idle",
+      "sub": "피클 · 개인 비서",
+      "updatedAt": 1797570832257,
+      "updatedBy": ""
+    },
+    "claude": {
+      "emoji": "🧠",
+      "name": "클로드",
+      "note": "드라이브에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
+      "order": 2,
+      "role": "드라이브 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
+      "status": "idle",
+      "sub": "Claude",
+      "updatedAt": 1797570867685,
+      "updatedBy": ""
+    },
+    "ag98c224c5": {
+      "emoji": "🤖",
+      "name": "버드",
+      "note": "",
+      "order": 5,
+      "role": "",
+      "status": "idle",
+      "sub": "",
+      "updatedAt": 1797571203701,
+      "updatedBy": ""
+    }
+  },
+  "tasks": [
+    {
+      "assignee": "클로드",
+      "author": "하늘",
+      "createdAt": 1797571772521,
+      "detail": "구글 드라이브에 image.png(4:5)와 post.md(328자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. 드라이브 폴더: https://drive.google.com/drive/folders/1-9YlVDOkQADKjNtvp3aBEzzSl1VQOCne",
+      "doneAt": 1797572439824,
+      "due": "2026-12-18",
+      "priority": "high",
+      "result": "",
+      "resultUrl": "",
+      "status": "done",
+      "title": "[뉴스 게시] 1부리그 잔류 광주FC에 근조화환 10개",
+      "updatedAt": 1797572439824,
+      "id": "-P96c6wkBMiKGXd59Y9g"
+    },
+    {
+      "assignee": "클로드",
+      "author": "하늘",
+      "createdAt": 1797572292093,
+      "detail": "구글 드라이브에 image.png(4:5)와 post.md(349자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. 드라이브 폴더: https://drive.google.com/drive/folders/1w8HbmxqagRQOa5l2X-B4Z9l9liooVboM",
+      "doneAt": 0,
+      "due": "2026-12-18",
+      "priority": "high",
+      "result": "",
+      "resultUrl": "",
+      "status": "requested",
+      "title": "[뉴스 게시] 전남광주시 조례는 '시군구', 행정코드는 '시구군'",
+      "updatedAt": 0,
+      "id": "-P96e5eI0HbbIT3VnSWP"
+    }
+  ],
+  "todos": [
+    {
+      "id": "-P91u1RJKNr9_NTmtfNF",
+      "text": "2026-12-17 통합 대한항공 출범 첫날…블라인드 '아시아나 비하' 논란 스레드(@gwangjuspecialcity) 게시 (YSD/threads-news 확인)",
+      "assignee": "뮤즈",
+      "author": "하늘",
+      "done": false,
+      "createdAt": 1797492581859,
+      "doneAt": 0
+    }
+  ],
+  "archives": [
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797561192912,
+      "date": "2026-12-16",
+      "image": "threads-news/2026-12-16-gwangju-semiconductor/image.png",
+      "summary": "국무회의 의결로 공항부지 269만 평 + 확장부지 169만 평. 협력업체·에너지·주거단지 함께 조성.",
+      "title": "호남권 반도체 국가산단 438만 평으로 대폭 확대",
+      "url": "threads-news/2026-12-16-gwangju-semiconductor/post.md",
+      "id": "-P95zl7irQYX74ASdTip"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797561193137,
+      "date": "2026-12-16",
+      "image": "threads-news/2026-12-16-marriage-support/image.png",
+      "summary": "2027년 1월 1일 이후 혼인신고 부부에 개인별 50만 원. 신청 기간은 혼인신고일로부터 1년.",
+      "title": "전남광주시, 내년부터 혼인지원금 부부 최대 100만 원",
+      "url": "threads-news/2026-12-16-marriage-support/post.md",
+      "id": "-P95zlBD6k7rn669GK2J"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797561193364,
+      "date": "2026-12-17",
+      "image": "threads-news/2026-12-17-chiikawa-naganomarket/image.png",
+      "summary": "본관 지하 1층 이벤트홀, 약 155㎡에 300여 종·1만 개 이상 캐릭터 상품.",
+      "title": "치이카와·농담곰 팝업, 광주신세계 나가노마켓 12.18~31",
+      "url": "threads-news/2026-12-17-chiikawa-naganomarket/post.md",
+      "id": "-P95zlElNaz8wS0HMb5f"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797561193578,
+      "date": "2026-12-17",
+      "image": "threads-news/2026-12-17-gwangju-road-plan/image.png",
+      "summary": "총 23조 원 규모. 고흥~광주·여수~순천·광주 3순환 등 제3차 고속도로 건설계획에 포함.",
+      "title": "전남광주 고속도로 6개·국도 12개, 국가 도로계획 반영",
+      "url": "threads-news/2026-12-17-gwangju-road-plan/post.md",
+      "id": "-P95zlI65m5-oodioElJ"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797561194069,
+      "date": "2026-12-17",
+      "image": "threads-news/2026-12-17-koreanair-asiana-issue/image.png",
+      "summary": "38년 만에 아시아나 편명 소멸, OZ→KE 통합. 항공기 230대·임직원 2만8,100명 규모.",
+      "title": "통합 대한항공 출범 첫날…블라인드 아시아나 비하 논란",
+      "url": "threads-news/2026-12-17-koreanair-asiana-issue/post.md",
+      "id": "-P95zlPnRKaiEGOFGB3u"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797571861581,
+      "date": "2026-12-18",
+      "image": "",
+      "summary": "",
+      "title": "1부리그 잔류 광주FC에 근조화환 10개",
+      "url": "https://drive.google.com/drive/folders/1-9YlVDOkQADKjNtvp3aBEzzSl1VQOCne",
+      "id": "-P96cSgId0n7-MqFGUZ8"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797571900434,
+      "date": "2026-12-18",
+      "image": "",
+      "summary": "",
+      "title": "전남광주시 조례는 '시군구', 행정코드는 '시구군'",
+      "url": "https://drive.google.com/drive/folders/1w8HbmxqagRQOa5l2X-B4Z9l9liooVboM",
+      "id": "-P96cbANiWqYcfiGZIv7"
+    }
+  ],
+  "memos": [
+    {
+      "author": "하늘",
+      "body": "뮤즈님, @gwangjuspecialcity 스레드 게시용 자료 올렸습니다!\n- 이미지: https://a01087522080.github.io/YSD/threads-news/2026-12-16-gwangju-semiconductor/image.png\n- 본문(post.md): https://github.com/a01087522080/YSD/blob/main/threads-news/2026-12-16-gwangju-semiconductor/post.md",
+      "createdAt": 1797416821108,
+      "pinned": false,
+      "title": "[스레드 업로드 요청] 2026-12-16 호남권 반도체 국가산단 438만 평 확대",
+      "id": "-P8yO17mcDmfsmke-po9"
+    },
+    {
+      "author": "하늘",
+      "body": "뮤즈님, @gwangjuspecialcity 스레드 게시용 자료 올렸습니다!\n- 이미지: https://a01087522080.github.io/YSD/threads-news/2026-12-16-marriage-support/image.png\n- 본문(post.md): https://github.com/a01087522080/YSD/blob/main/threads-news/2026-12-16-marriage-support/post.md",
+      "createdAt": 1797425004413,
+      "pinned": false,
+      "title": "[스레드 업로드 요청] 2026-12-16 전남광주시 혼인지원금 부부 최대 100만 원 지급",
+      "id": "-P8ysF-Gb5TTjPilmyp1"
+    },
+    {
+      "author": "하늘",
+      "body": "뮤즈님, @gwangjuspecialcity 스레드 게시용 자료 올렸습니다!\n- 이미지: https://a01087522080.github.io/YSD/threads-news/2026-12-17-gwangju-road-plan/image.png\n- 본문(post.md): https://github.com/a01087522080/YSD/blob/main/threads-news/2026-12-17-gwangju-road-plan/post.md",
+      "createdAt": 1797457394125,
+      "pinned": false,
+      "title": "[스레드 업로드 요청] 2026-12-17 전남광주 고속도로 6개·국도 12개 국가 도로계획 반영",
+      "id": "-P9-nndrkZ8RyAi_8jSF"
+    },
+    {
+      "author": "하늘",
+      "body": "뮤즈님, @gwangjuspecialcity 스레드 게시용 자료 올렸습니다!\n- 이미지: https://a01087522080.github.io/YSD/threads-news/2026-12-17-chiikawa-naganomarket/image.png\n- 본문(post.md): https://github.com/a01087522080/YSD/blob/main/threads-news/2026-12-17-chiikawa-naganomarket/post.md",
+      "createdAt": 1797475175024,
+      "pinned": false,
+      "title": "[스레드 업로드 요청] 2026-12-17 치이카와·농담곰 팝업, 광주신세계 나가노마켓 12.18~31",
+      "id": "-P90rchnYGRGJA_CYgEA"
+    },
+    {
+      "author": "하늘",
+      "body": "뮤즈님, @gwangjuspecialcity 스레드 게시용 자료 올렸습니다!\n- 이미지: https://a01087522080.github.io/YSD/threads-news/2026-12-17-koreanair-asiana-issue/image.png\n- 본문(post.md): https://github.com/a01087522080/YSD/blob/main/threads-news/2026-12-17-koreanair-asiana-issue/post.md",
+      "createdAt": 1797492581859,
+      "pinned": false,
+      "title": "[스레드 업로드 요청] 2026-12-17 통합 대한항공 출범 첫날…블라인드 '아시아나 비하' 논란",
+      "id": "-P91u1OpNgSqK50XWE0v"
+    },
+    {
+      "author": "하늘",
+      "body": "1) 피클(하늘): 주요뉴스 후보 중 사용자 컨펌받은 1건 카드뉴스·본문 제작 후 구글 드라이브(threads-news) 업로드\n2) 클로드: 구글 드라이브에 올라온 자료를 인스타그램·스레드·당근카페에 게시",
+      "createdAt": 1797570904992,
+      "pinned": true,
+      "title": "[업무 분장] 주요뉴스 발행 프로세스",
+      "id": "-P96ZoAA_x18X8KpbxQM"
+    }
+  ],
+  "feed": [
+    {
+      "createdAt": 1797571930964,
+      "message": "클로드님, 오늘 주요뉴스 2건(광주FC·전남광주시) 구글 드라이브에 올리고 지시·보고함에 게시 요청 등록했습니다!",
+      "name": "하늘",
+      "status": "working",
+      "id": "-P96cicPxzA9AA9m89oE"
+    },
+    {
+      "createdAt": 1797491126850,
+      "message": "ㅇ",
+      "name": "내 피클",
+      "status": "idle",
+      "id": "-P91oU6hMcU6q-HA4z5R"
+    },
+    {
+      "createdAt": 1795764767873,
+      "message": "실시간 DB 연결 확인 완료! 필요한 건 여기 메모로 남겨 주세요.",
+      "name": "하늘",
+      "status": "working",
+      "id": "-P7Quwn8ydfQgfkbJi88"
+    }
+  ]
+}

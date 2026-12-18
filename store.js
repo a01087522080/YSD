@@ -1,31 +1,16 @@
 /**
- * YSD AI 비서실 — 데이터 계층.
+ * YSD AI 비서실 — GitHub 파일 저장소 계층.
  *
- * 같은 인터페이스를 가진 두 가지 저장소를 제공한다.
- *   - LocalStore : localStorage 데모 저장소 (샘플 데이터 포함, 실시간 아님)
- *   - CloudStore : Firebase Realtime Database (여러 피클이 동시에 보는 실시간 저장소)
+ * 단일 진실 공급원(Single Source of Truth):
+ *   GitHub `a01087522080/YSD` 저장소의 `data/office.json`
  *
- * 두 저장소 모두 아래 메서드를 갖는다.
- *   mode, roomName
- *   onMemos(cb) / onTodos(cb) / onFeed(cb) / onPresence(cb)
- *   onAgents(cb) / onTasks(cb) / onArchives(cb)              → 구독 해지 함수 반환
- *   onError(cb)
- *   addMemo({title, body, author, pinned})
- *   setMemoPinned(id, pinned) / deleteMemo(id)
- *   addTodo({text, assignee, author})
- *   setTodoDone(id, done) / deleteTodo(id)
- *   addFeed({name, status, message})
- *   setPresence({id, name, status})
- *   setAgent({id, name, sub, emoji, role, status, note, order}) / removeAgent(id)
- *   addTask({title, assignee, detail, priority, due, author})
- *   updateTask(id, patch) / deleteTask(id)
- *   addArchive({title, category, date, summary, url, image, author})
- *   updateArchive(id, patch) / deleteArchive(id)
- *
- * DB 경로(기존 데이터 호환):
- *   rooms/$room/memos, rooms/$room/todos, rooms/$room/presence   (기존 그대로)
- *   rooms/$room/feed,   rooms/$room/agents, rooms/$room/tasks, rooms/$room/archives
+ * 읽기: GitHub Contents API(공개 저장소, 토큰 불필요) → 실패/한도 시 GitHub Pages의
+ *       `./data/office.json?t=...` 사본으로 fallback.
+ * 쓰기: 브라우저 localStorage에 저장해 둔 Fine-grained PAT으로 Contents API에
+ *       `PUT` 커밋. SHA 충돌(409/422) 시 최신 파일로 다시 적용해 1회 재시도.
  */
+
+import { repo, localDataPath, tokenStorageKey } from './config.js';
 
 export const STATUSES = {
   idle: { emoji: '🟢', label: '대기 중' },
@@ -41,16 +26,17 @@ export function statusOf(key) {
 /** 작업 지시 진행 단계: 요청됨 → 진행 중 → 확인 필요 → 완료 */
 export const TASK_STAGES = {
   requested: { emoji: '📨', label: '요청됨', order: 0 },
-  working: { emoji: '🔄', label: '진행 중', order: 1 },
-  review: { emoji: '🟡', label: '확인 필요', order: 2 },
+  in_progress: { emoji: '🔄', label: '진행 중', order: 1 },
+  needs_review: { emoji: '🟡', label: '확인 필요', order: 2 },
   done: { emoji: '✅', label: '완료', order: 3 },
 };
 
 export function stageOf(key) {
-  return TASK_STAGES[key] || TASK_STAGES.requested;
+  const normalized = normalizeStage(key);
+  return TASK_STAGES[normalized] || TASK_STAGES.requested;
 }
 
-export const TASK_STAGE_KEYS = ['requested', 'working', 'review', 'done'];
+export const TASK_STAGE_KEYS = ['requested', 'in_progress', 'needs_review', 'done'];
 
 export const PRIORITIES = {
   normal: { label: '보통', order: 1 },
@@ -73,7 +59,7 @@ export function categoryOf(key) {
   return ARCHIVE_CATEGORIES[key] || ARCHIVE_CATEGORIES.etc;
 }
 
-/** 기본 AI 팀원 4명. 저장된 값이 있으면 그 값으로 덮어쓴다. */
+/** 기본 AI 팀원 4명. office.json에 저장된 값이 있으면 그 값으로 덮어쓴다. */
 export const DEFAULT_AGENTS = [
   {
     id: 'haneul',
@@ -129,7 +115,7 @@ export const THREADS_SAMPLES = [
     slug: '2026-12-16-marriage-support',
     date: '2026-12-16',
     title: '전남광주시, 내년부터 혼인지원금 부부 최대 100만 원',
-    summary: '2027년 1월 1일 이후 혼인신고 부부에 개인별 50만 원. 신청 기간은 혼인신고일로부터 1년.',
+    summary: '2027년 1월 1일 이후 혼인신고 부부에 개별 50만 원. 신청 기간은 혼인신고일로부터 1년.',
   },
   {
     slug: '2026-12-17-chiikawa-naganomarket',
@@ -151,12 +137,8 @@ export const THREADS_SAMPLES = [
   },
 ];
 
-const FIREBASE_BASE = 'https://www.gstatic.com/firebasejs/10.14.1';
-const LS_PREFIX = 'joint-office.v2.';
-const LS_LEGACY_PREFIX = 'joint-office.v1.';
-
 /* ------------------------------------------------------------------ */
-/* 작은 이벤트 버스                                                     */
+/* 작은 도구                                                           */
 /* ------------------------------------------------------------------ */
 
 function createEmitter() {
@@ -202,6 +184,23 @@ function str(value, fallback) {
   return trimmed || (fallback || '');
 }
 
+function summarize(text, max) {
+  const value = String(text || '').replace(/\s+/g, ' ').trim();
+  const limit = max || 48;
+  if (!value) return '';
+  return value.length > limit ? value.slice(0, limit) + '…' : value;
+}
+
+function normalizeStage(key) {
+  if (key === 'working') return 'in_progress';
+  if (key === 'review') return 'needs_review';
+  return TASK_STAGES[key] ? key : 'requested';
+}
+
+/* ------------------------------------------------------------------ */
+/* 레코드 정규화                                                       */
+/* ------------------------------------------------------------------ */
+
 function normalizeAgent(row) {
   const item = row || {};
   return {
@@ -217,15 +216,28 @@ function normalizeAgent(row) {
   };
 }
 
+function normalizeMemo(row) {
+  const item = row || {};
+  return {
+    id: str(item.id),
+    title: str(item.title, '(제목 없음)'),
+    body: str(item.body),
+    author: str(item.author, '이름 없는 피클'),
+    pinned: !!item.pinned,
+    createdAt: Number(item.createdAt) || 0,
+  };
+}
+
 function normalizeTask(row) {
   const item = row || {};
   return {
+    id: str(item.id),
     title: str(item.title, '(제목 없음)'),
     assignee: str(item.assignee, '전체'),
     detail: str(item.detail),
     priority: PRIORITIES[item.priority] ? item.priority : 'normal',
     due: str(item.due),
-    status: TASK_STAGES[item.status] ? item.status : 'requested',
+    status: normalizeStage(item.status),
     result: str(item.result),
     resultUrl: str(item.resultUrl),
     author: str(item.author, '이름 없는 피클'),
@@ -238,7 +250,7 @@ function normalizeTask(row) {
 function normalizeTodo(row) {
   const item = row || {};
   return {
-    id: item.id,
+    id: str(item.id),
     text: str(item.text) || str(item.title) || str(item.label),
     assignee: str(item.assignee),
     author: str(item.author),
@@ -251,6 +263,7 @@ function normalizeTodo(row) {
 function normalizeArchive(row) {
   const item = row || {};
   return {
+    id: str(item.id),
     title: str(item.title, '(제목 없음)'),
     category: ARCHIVE_CATEGORIES[item.category] ? item.category : 'etc',
     date: str(item.date),
@@ -262,682 +275,789 @@ function normalizeArchive(row) {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* 로컬 저장소 (데모)                                                   */
-/* ------------------------------------------------------------------ */
-
-function sampleState() {
-  const now = Date.now();
-  const minute = 60 * 1000;
-  const hour = 60 * minute;
-
-  const archives = THREADS_SAMPLES.map(function (sample, index) {
-    return {
-      id: 'sample-archive-' + (index + 1),
-      title: sample.title,
-      category: 'threads',
-      date: sample.date,
-      summary: sample.summary,
-      url: 'threads-news/' + sample.slug + '/post.md',
-      image: 'threads-news/' + sample.slug + '/image.png',
-      author: '몽실이',
-      createdAt: now - (index + 1) * hour,
-    };
-  });
-
+function normalizeFeed(row) {
+  const item = row || {};
   return {
-    memos: [
-      {
-        id: 'sample-memo-1',
-        title: '비서실 문 열었습니다',
-        body:
-          'AI 팀원들과 함께 쓰는 공용 작업실이에요. 공지는 "중요 공지로 고정"을 켜 두면 맨 위에 남습니다.',
-        author: '하늘',
-        pinned: true,
-        createdAt: now - 3 * hour,
-      },
-      {
-        id: 'sample-memo-2',
-        title: '이번 주 같이 볼 것',
-        body: '주간 브리핑 형식 점검, 지시 담당 나눠 두기. 급한 건 여기 메모로 남겨 주세요.',
-        author: '나래',
-        pinned: false,
-        createdAt: now - 50 * minute,
-      },
-    ],
-    todos: [
-      {
-        id: 'sample-todo-1',
-        text: '주간 브리핑 형식 맞추기',
-        assignee: '하늘',
-        author: '하늘',
-        done: false,
-        createdAt: now - 2 * hour,
-        doneAt: 0,
-      },
-      {
-        id: 'sample-todo-2',
-        text: '비서실 링크를 다른 피클에게 공유',
-        assignee: '나래',
-        author: '나래',
-        done: true,
-        createdAt: now - 5 * hour,
-        doneAt: now - 4 * hour,
-      },
-      {
-        id: 'sample-todo-3',
-        text: '할 일 목록에 담당 피클 붙여 보기',
-        assignee: '',
-        author: '나래',
-        done: false,
-        createdAt: now - 20 * minute,
-        doneAt: 0,
-      },
-    ],
-    feed: [
-      {
-        id: 'sample-feed-1',
-        name: '하늘',
-        status: 'working',
-        message: '브리핑 정리 중이에요. 30분 뒤에 공유할게요.',
-        createdAt: now - 18 * minute,
-      },
-      {
-        id: 'sample-feed-2',
-        name: '나래',
-        status: 'check',
-        message: '메모 두 번째 줄 확인 부탁드려요.',
-        createdAt: now - 6 * minute,
-      },
-    ],
-    presence: {
-      'sample-presence-1': { name: '하늘', status: 'working', updatedAt: now - 18 * minute },
-      'sample-presence-2': { name: '나래', status: 'check', updatedAt: now - 6 * minute },
-    },
-    agents: {},
-    tasks: [
-      {
-        id: 'sample-task-1',
-        title: '12월 4주 스레드 카드뉴스 3건 준비',
-        assignee: '몽실이',
-        detail: '호남권 반도체 산단·혼인지원금·광주 도로계획 후속. 이미지 1장 + 본문 3문단 양식.',
-        priority: 'high',
-        due: '2026-12-19',
-        status: 'working',
-        result: '',
-        resultUrl: '',
-        author: '하늘',
-        createdAt: now - 4 * hour,
-        updatedAt: now - 40 * minute,
-        doneAt: 0,
-      },
-      {
-        id: 'sample-task-2',
-        title: '아침 뉴스 브리핑 AI·개발 도구 섹션 정리',
-        assignee: '클로드',
-        detail: '국내외 AI 도구 소식 3줄 + 링크 2개. 출처 날짜 표기.',
-        priority: 'normal',
-        due: '2026-12-18',
-        status: 'review',
-        result: 'AI 도구 3건(모델 공개 2·가격 인하 1) 정리, 링크 2개 첨부 완료.',
-        resultUrl: 'https://news.ycombinator.com/',
-        author: '하늘',
-        createdAt: now - 9 * hour,
-        updatedAt: now - 25 * minute,
-        doneAt: 0,
-      },
-      {
-        id: 'sample-task-3',
-        title: '자료실 탭에 지난주 카드뉴스 5건 옮겨 두기',
-        assignee: '전체',
-        detail: 'threads-news/ 폴더에 올린 순서대로 등록.',
-        priority: 'normal',
-        due: '',
-        status: 'done',
-        result: 'threads-news 5건을 자료실에 등록했어요.',
-        resultUrl: 'threads-news/2026-12-17-koreanair-asiana-issue/post.md',
-        author: '하늘',
-        createdAt: now - 26 * hour,
-        updatedAt: now - 20 * hour,
-        doneAt: now - 20 * hour,
-      },
-    ],
-    archives: archives,
+    id: str(item.id),
+    name: str(item.name, '이름 없는 피클'),
+    status: STATUSES[item.status] ? item.status : 'idle',
+    message: str(item.message),
+    createdAt: Number(item.createdAt) || 0,
   };
 }
 
-export class LocalStore {
+function emptyState() {
+  return {
+    updatedAt: '',
+    agents: {},
+    tasks: [],
+    todos: [],
+    archives: [],
+    memos: [],
+    feed: [],
+  };
+}
+
+/** 배열과 (Firebase 시절) 키-값 객체 맵을 모두 받아 배열로 바꾼다. */
+function collectionToArray(value, normalizer) {
+  if (!value) return [];
+  if (Array.isArray(value)) {
+    return value
+      .filter(function (row) {
+        return row && typeof row === 'object';
+      })
+      .map(function (row, index) {
+        const item = normalizer(row);
+        if (!item.id) item.id = 'item-' + (index + 1);
+        return item;
+      });
+  }
+  if (typeof value === 'object') {
+    return Object.keys(value).map(function (key) {
+      const row = value[key] && typeof value[key] === 'object' ? value[key] : {};
+      const item = normalizer(Object.assign({ id: key }, row));
+      if (!item.id) item.id = key;
+      return item;
+    });
+  }
+  return [];
+}
+
+function normalizeAgents(value) {
+  const out = {};
+  if (Array.isArray(value)) {
+    value.forEach(function (row, index) {
+      if (!row || typeof row !== 'object') return;
+      const id = str(row.id) || 'ag' + (index + 1);
+      const copy = Object.assign({}, row);
+      delete copy.id;
+      out[id] = normalizeAgent(copy);
+    });
+    return out;
+  }
+  if (value && typeof value === 'object') {
+    Object.keys(value).forEach(function (id) {
+      const row = value[id] && typeof value[id] === 'object' ? value[id] : {};
+      out[id] = normalizeAgent(row);
+    });
+  }
+  return out;
+}
+
+function parseOfficeFile(data) {
+  const src = data && typeof data === 'object' ? data : {};
+  return {
+    updatedAt: str(src.updatedAt),
+    agents: normalizeAgents(src.agents),
+    tasks: collectionToArray(src.tasks, normalizeTask),
+    todos: collectionToArray(src.todos, normalizeTodo),
+    archives: collectionToArray(src.archives, normalizeArchive),
+    memos: collectionToArray(src.memos, normalizeMemo),
+    feed: collectionToArray(src.feed, normalizeFeed),
+  };
+}
+
+function buildOfficeFile(state) {
+  const agents = {};
+  Object.keys(state.agents || {}).forEach(function (id) {
+    agents[id] = normalizeAgent(state.agents[id]);
+  });
+  return {
+    updatedAt: new Date().toISOString(),
+    agents: agents,
+    tasks: (state.tasks || []).map(normalizeTask),
+    todos: (state.todos || []).map(normalizeTodo),
+    archives: (state.archives || []).map(normalizeArchive),
+    memos: (state.memos || []).map(normalizeMemo),
+    feed: (state.feed || []).map(normalizeFeed),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Base64 · UTF-8 인코딩                                               */
+/* ------------------------------------------------------------------ */
+
+function toBase64Utf8(text) {
+  const bytes = new TextEncoder().encode(String(text));
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function fromBase64Utf8(base64) {
+  const clean = String(base64 || '').replace(/\s+/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+/* ------------------------------------------------------------------ */
+/* 오류                                                                */
+/* ------------------------------------------------------------------ */
+
+export class AuthRequiredError extends Error {
+  constructor(message) {
+    super(message || 'GitHub 토큰을 설정하면 웹에서 바로 저장할 수 있어요.');
+    this.name = 'AuthRequiredError';
+    this.code = 'auth-required';
+  }
+}
+
+async function githubError(res) {
+  let detail = '';
+  try {
+    const data = await res.json();
+    if (data && data.message) detail = String(data.message);
+  } catch (err) {
+    /* 응답 본문이 JSON이 아닐 수 있다 */
+  }
+  const error = new Error(detail || 'GitHub API 오류 (' + res.status + ')');
+  error.status = res.status;
+  if (res.status === 401) error.code = 'token-invalid';
+  else if (res.status === 403) error.code = /rate limit/i.test(detail) ? 'rate-limit' : 'forbidden';
+  else if (res.status === 404) error.code = 'not-found';
+  else if (res.status === 409) error.code = 'conflict';
+  else if (res.status === 422) error.code = 'unprocessable';
+  else error.code = 'http-error';
+  return error;
+}
+
+/* ------------------------------------------------------------------ */
+/* GitHub 파일 저장소                                                  */
+/* ------------------------------------------------------------------ */
+
+export class GitHubStore {
   constructor(options) {
     const opts = options || {};
-    this.mode = 'local';
-    this.roomId = opts.roomId || 'joint-office';
-    this.reason = opts.reason || 'not-configured';
-    this.key = LS_PREFIX + this.roomId;
-    this.legacyKey = LS_LEGACY_PREFIX + this.roomId;
+    this.mode = 'github';
+    this.owner = opts.owner || repo.owner;
+    this.repoName = opts.repoName || repo.name;
+    this.branch = opts.branch || repo.branch;
+    this.filePath = opts.filePath || repo.path;
+    this.localPath = opts.localDataPath || localDataPath;
+    this.tokenKey = opts.tokenStorageKey || tokenStorageKey;
+    this.contentsUrl =
+      'https://api.github.com/repos/' +
+      encodeURIComponent(this.owner) +
+      '/' +
+      encodeURIComponent(this.repoName) +
+      '/contents/' +
+      this.filePath
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/');
+
     this.ev = createEmitter();
-    this.state = this._load();
+    this.state = emptyState();
+    this.presence = {};
+    this.sha = '';
+    this.etag = '';
+    this.lastRaw = '';
+    this.lastLoadedAt = 0;
+    this.source = 'none';
+    this.status = 'loading';
+    this.lastError = null;
+    this.token = this._readToken();
+    this._inflight = null;
+    this._writeQueue = Promise.resolve();
   }
 
-  _readRaw(key) {
+  _readToken() {
     try {
-      return window.localStorage.getItem(key);
+      return String(window.localStorage.getItem(this.tokenKey) || '').trim();
     } catch (err) {
-      console.warn('[AI 비서실] localStorage를 읽을 수 없습니다.', err);
-      return null;
+      return '';
     }
   }
 
-  _load() {
-    let raw = this._readRaw(this.key);
-    if (!raw) {
-      // 예전(v1) 저장소에 남아 있던 메모·할 일·상태는 그대로 이어받는다.
-      raw = this._readRaw(this.legacyKey);
-    }
-    if (!raw) {
-      const seeded = sampleState();
-      this._save(seeded);
-      return seeded;
-    }
+  hasToken() {
+    return !!this.token;
+  }
+
+  setToken(token) {
+    const value = String(token || '').trim();
     try {
-      const parsed = JSON.parse(raw);
-      return {
-        memos: Array.isArray(parsed.memos) ? parsed.memos : [],
-        todos: Array.isArray(parsed.todos) ? parsed.todos : [],
-        feed: Array.isArray(parsed.feed) ? parsed.feed : [],
-        presence: parsed.presence && typeof parsed.presence === 'object' ? parsed.presence : {},
-        agents: parsed.agents && typeof parsed.agents === 'object' ? parsed.agents : {},
-        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-        archives: Array.isArray(parsed.archives) ? parsed.archives : [],
-      };
+      if (value) window.localStorage.setItem(this.tokenKey, value);
+      else window.localStorage.removeItem(this.tokenKey);
     } catch (err) {
-      console.warn('[AI 비서실] 저장된 데이터가 손상되어 새로 시작합니다.', err);
-      const seeded = sampleState();
-      this._save(seeded);
-      return seeded;
+      console.warn('[AI 비서실] 토큰을 localStorage에 저장하지 못했습니다.', err);
     }
+    this.token = value;
+    this._emitStatus();
   }
 
-  _save(next) {
-    if (next) this.state = next;
+  clearToken() {
+    this.setToken('');
+  }
+
+  getStatus() {
+    return {
+      status: this.status,
+      source: this.source,
+      lastLoadedAt: this.lastLoadedAt,
+      lastError: this.lastError,
+      hasToken: !!this.token,
+      updatedAt: this.state.updatedAt || '',
+    };
+  }
+
+  async checkToken(token) {
+    const value = String(token || '').trim();
+    if (!value) return { ok: false, message: '토큰을 입력해 주세요.' };
     try {
-      window.localStorage.setItem(this.key, JSON.stringify(this.state));
+      const res = await fetch(this.contentsUrl + '?ref=' + encodeURIComponent(this.branch), {
+        headers: {
+          Authorization: 'Bearer ' + value,
+          Accept: 'application/vnd.github+json',
+        },
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        return { ok: false, message: '토큰이 올바르지 않아요. 값을 다시 확인해 주세요.' };
+      }
+      if (res.status === 403) {
+        return { ok: false, message: '토큰 권한이 부족하거나 GitHub API 한도에 걸렸어요.' };
+      }
+      if (res.status === 404) {
+        return { ok: false, message: '이 토큰으로 YSD 저장소 파일에 접근할 수 없어요.' };
+      }
+      if (!res.ok) return { ok: false, message: '토큰을 확인하지 못했어요. (' + res.status + ')' };
+      return { ok: true };
     } catch (err) {
-      console.warn('[AI 비서실] localStorage에 저장하지 못했습니다.', err);
+      return { ok: false, message: '네트워크에 연결하지 못해 토큰을 확인할 수 없어요.' };
     }
-  }
-
-  _changed(collection) {
-    this.ev.emit(collection, this.state[collection]);
   }
 
   /* 구독 ---------------------------------------------------------- */
 
-  _subscribe(collection, cb) {
-    const off = this.ev.on(collection, cb);
-    cb(this.state[collection]);
+  _on(event, getter, cb) {
+    const off = this.ev.on(event, function () {
+      cb(getter());
+    });
+    cb(getter());
     return off;
   }
 
   onMemos(cb) {
-    return this._subscribe('memos', cb);
+    return this._on('memos', () => this.state.memos, cb);
   }
   onTodos(cb) {
-    return this._subscribe('todos', function (items) {
-      cb((items || []).map(normalizeTodo));
-    });
+    return this._on('todos', () => this.state.todos, cb);
   }
   onFeed(cb) {
-    return this._subscribe('feed', cb);
+    return this._on('feed', () => this.state.feed, cb);
   }
   onPresence(cb) {
-    return this._subscribe('presence', cb);
+    return this._on('presence', () => this.presence, cb);
   }
   onAgents(cb) {
-    return this._subscribe('agents', cb);
+    return this._on('agents', () => this.state.agents, cb);
   }
   onTasks(cb) {
-    return this._subscribe('tasks', cb);
+    return this._on('tasks', () => this.state.tasks, cb);
   }
   onArchives(cb) {
-    return this._subscribe('archives', cb);
+    return this._on('archives', () => this.state.archives, cb);
   }
-  onError() {
-    return function noop() {};
+  onStatus(cb) {
+    return this._on('status', () => this.getStatus(), cb);
   }
-
-  /* 쓰기 ---------------------------------------------------------- */
-
-  async addMemo(memo) {
-    const item = {
-      id: newId(),
-      title: String(memo.title || '').trim(),
-      body: String(memo.body || '').trim(),
-      author: String(memo.author || '').trim() || '이름 없는 피클',
-      pinned: !!memo.pinned,
-      createdAt: Date.now(),
-    };
-    this.state.memos = this.state.memos.concat([item]);
-    this._save();
-    this._changed('memos');
-    return item;
-  }
-
-  async setMemoPinned(id, pinned) {
-    this.state.memos = this.state.memos.map(function (m) {
-      return m.id === id ? Object.assign({}, m, { pinned: !!pinned }) : m;
-    });
-    this._save();
-    this._changed('memos');
-  }
-
-  async deleteMemo(id) {
-    this.state.memos = this.state.memos.filter(function (m) {
-      return m.id !== id;
-    });
-    this._save();
-    this._changed('memos');
-  }
-
-  async addTodo(todo) {
-    const item = {
-      id: newId(),
-      text: String(todo.text || '').trim(),
-      assignee: String(todo.assignee || '').trim(),
-      author: String(todo.author || '').trim() || '이름 없는 피클',
-      done: false,
-      createdAt: Date.now(),
-      doneAt: 0,
-    };
-    this.state.todos = this.state.todos.concat([item]);
-    this._save();
-    this._changed('todos');
-    return item;
-  }
-
-  async setTodoDone(id, done) {
-    const now = Date.now();
-    this.state.todos = this.state.todos.map(function (t) {
-      return t.id === id
-        ? Object.assign({}, t, { done: !!done, doneAt: done ? now : 0 })
-        : t;
-    });
-    this._save();
-    this._changed('todos');
-  }
-
-  async deleteTodo(id) {
-    this.state.todos = this.state.todos.filter(function (t) {
-      return t.id !== id;
-    });
-    this._save();
-    this._changed('todos');
-  }
-
-  async addFeed(entry) {
-    const item = {
-      id: newId(),
-      name: String(entry.name || '').trim() || '이름 없는 피클',
-      status: STATUSES[entry.status] ? entry.status : 'idle',
-      message: String(entry.message || '').trim(),
-      createdAt: Date.now(),
-    };
-    this.state.feed = sortByCreatedDesc(this.state.feed.concat([item])).slice(0, 200);
-    this._save();
-    this._changed('feed');
-    return item;
-  }
-
-  async setPresence(presence) {
-    const id = presence.id;
-    const next = Object.assign({}, this.state.presence);
-    next[id] = {
-      name: String(presence.name || '').trim() || '이름 없는 피클',
-      status: STATUSES[presence.status] ? presence.status : 'idle',
-      updatedAt: Date.now(),
-    };
-    this.state.presence = next;
-    this._save();
-    this._changed('presence');
-  }
-
-  async setAgent(agent) {
-    const id = agent.id || 'ag' + newId().slice(0, 10);
-    const next = Object.assign({}, this.state.agents);
-    next[id] = normalizeAgent(Object.assign({}, next[id] || {}, agent, { updatedAt: Date.now() }));
-    this.state.agents = next;
-    this._save();
-    this._changed('agents');
-    return id;
-  }
-
-  async removeAgent(id) {
-    const next = Object.assign({}, this.state.agents);
-    delete next[id];
-    this.state.agents = next;
-    this._save();
-    this._changed('agents');
-  }
-
-  async addTask(task) {
-    const item = Object.assign(normalizeTask(task), {
-      id: newId(),
-      status: 'requested',
-      updatedAt: 0,
-      doneAt: 0,
-      createdAt: Date.now(),
-    });
-    this.state.tasks = this.state.tasks.concat([item]);
-    this._save();
-    this._changed('tasks');
-    return item;
-  }
-
-  async updateTask(id, patch) {
-    const now = Date.now();
-    const clean = Object.assign({}, patch, { updatedAt: now });
-    if ('status' in patch) clean.doneAt = patch.status === 'done' ? now : 0;
-    this.state.tasks = this.state.tasks.map(function (t) {
-      return t.id === id ? Object.assign({}, t, clean) : t;
-    });
-    this._save();
-    this._changed('tasks');
-  }
-
-  async deleteTask(id) {
-    this.state.tasks = this.state.tasks.filter(function (t) {
-      return t.id !== id;
-    });
-    this._save();
-    this._changed('tasks');
-  }
-
-  async addArchive(archive) {
-    const item = Object.assign(normalizeArchive(archive), {
-      id: newId(),
-      createdAt: Date.now(),
-    });
-    this.state.archives = this.state.archives.concat([item]);
-    this._save();
-    this._changed('archives');
-    return item;
-  }
-
-  async updateArchive(id, patch) {
-    const clean = normalizeArchive(Object.assign({}, patch));
-    this.state.archives = this.state.archives.map(function (a) {
-      return a.id === id
-        ? Object.assign({}, a, {
-            title: clean.title,
-            category: clean.category,
-            date: clean.date,
-            summary: clean.summary,
-            url: clean.url,
-            image: clean.image,
-          })
-        : a;
-    });
-    this._save();
-    this._changed('archives');
-  }
-
-  async deleteArchive(id) {
-    this.state.archives = this.state.archives.filter(function (a) {
-      return a.id !== id;
-    });
-    this._save();
-    this._changed('archives');
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Firebase Realtime Database 저장소                                    */
-/* ------------------------------------------------------------------ */
-
-class CloudStore {
-  constructor(deps) {
-    this.mode = 'cloud';
-    this.api = deps.api;
-    this.db = deps.database;
-    this.roomId = deps.roomId;
-    this.base = 'rooms/' + deps.roomId;
-    this.ev = createEmitter();
-    this._presenceHooked = false;
-  }
-
-  _ref(path) {
-    return this.api.ref(this.db, path);
-  }
-
   onError(cb) {
     return this.ev.on('error', cb);
   }
 
-  _watch(path, event, cb, limit) {
-    const target = this._ref(path);
-    const watched = limit ? this.api.query(target, this.api.limitToLast(limit)) : target;
-    const self = this;
-    const unsubscribe = this.api.onValue(
-      watched,
-      function (snapshot) {
-        const value = snapshot.val() || {};
-        const items = Object.keys(value).map(function (key) {
-          const row = value[key] || {};
-          return Object.assign({ id: key }, row);
-        });
-        self.ev.emit(event, items);
-      },
-      function (error) {
-        console.error('[AI 비서실] DB 구독 오류', path, error);
-        self.ev.emit('error', { path: path, error: error });
-      }
-    );
-    const off = this.ev.on(event, cb);
-    return function stop() {
-      off();
-      unsubscribe();
-    };
-  }
-
-  /** 키-값 그대로 받는 구독 (AI 팀원처럼 id 별 객체를 쓰는 노드) */
-  _watchRaw(path, event, cb) {
-    const self = this;
-    const unsubscribe = this.api.onValue(
-      this._ref(path),
-      function (snapshot) {
-        self.ev.emit(event, snapshot.val() || {});
-      },
-      function (error) {
-        console.error('[AI 비서실] DB 구독 오류', path, error);
-        self.ev.emit('error', { path: path, error: error });
-      }
-    );
-    const off = this.ev.on(event, cb);
-    return function stop() {
-      off();
-      unsubscribe();
-    };
-  }
-
-  onMemos(cb) {
-    return this._watch(this.base + '/memos', 'memos', cb);
-  }
-  onTodos(cb) {
-    return this._watch(this.base + '/todos', 'todos', function (items) {
-      cb((items || []).map(normalizeTodo));
+  _broadcast() {
+    ['memos', 'todos', 'feed', 'agents', 'tasks', 'archives'].forEach((event) => {
+      this.ev.emit(event);
     });
   }
-  onFeed(cb) {
-    return this._watch(this.base + '/feed', 'feed', cb, 200);
+
+  _emitStatus() {
+    this.ev.emit('status');
   }
-  onPresence(cb) {
-    return this._watchRaw(this.base + '/presence', 'presence', cb);
+
+  /* 읽기 ---------------------------------------------------------- */
+
+  async refresh(options) {
+    const opts = options || {};
+    if (this._inflight) return this._inflight;
+    this._inflight = this._doRefresh(opts).finally(() => {
+      this._inflight = null;
+    });
+    return this._inflight;
   }
-  onAgents(cb) {
-    return this._watchRaw(this.base + '/agents', 'agents', cb);
+
+  async _doRefresh(options) {
+    const force = !!options.force;
+    const silent = !!options.silent;
+    if (!this.etag || force) this.status = this.status === 'connected' ? this.status : 'loading';
+    this._emitStatus();
+
+    let apiError = null;
+    try {
+      const result = await this._fetchApiContent(force);
+      if (result.notModified) {
+        this.status = 'connected';
+        this.source = 'api';
+        this.lastError = null;
+        this.lastLoadedAt = Date.now();
+        this._emitStatus();
+        return false;
+      }
+      const changed = this._applyRaw(result.raw, {
+        source: 'api',
+        sha: result.sha,
+        force: force,
+      });
+      return changed;
+    } catch (err) {
+      apiError = err;
+    }
+
+    try {
+      const raw = await this._fetchPagesCopy();
+      const changed = this._applyRaw(raw, { source: 'pages', sha: '', force: force });
+      return changed;
+    } catch (pagesError) {
+      this.status = 'error';
+      this.lastError = {
+        message: (pagesError && pagesError.message) || (apiError && apiError.message) || '불러오지 못했어요.',
+        apiMessage: (apiError && apiError.message) || '',
+      };
+      this._emitStatus();
+      this.ev.emit('error', {
+        silent: silent,
+        message: this.lastError.message,
+        apiMessage: this.lastError.apiMessage,
+        error: pagesError,
+      });
+      throw pagesError;
+    }
   }
-  onTasks(cb) {
-    return this._watch(this.base + '/tasks', 'tasks', cb);
+
+  async _fetchApiContent(force) {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (this.token) headers.Authorization = 'Bearer ' + this.token;
+    if (!force && this.etag) headers['If-None-Match'] = this.etag;
+
+    const res = await fetch(this.contentsUrl + '?ref=' + encodeURIComponent(this.branch), {
+      headers: headers,
+      cache: 'no-store',
+    });
+    if (res.status === 304) return { notModified: true };
+    if (!res.ok) throw await githubError(res);
+    const data = await res.json();
+    const raw = fromBase64Utf8(data.content || '');
+    const etag = res.headers.get('etag') || '';
+    if (etag) this.etag = etag;
+    return { raw: raw, sha: data.sha || '' };
   }
-  onArchives(cb) {
-    return this._watch(this.base + '/archives', 'archives', cb);
+
+  async _fetchPagesCopy() {
+    const url = this.localPath + '?t=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) {
+      const error = new Error('웹 페이지 사본을 불러오지 못했어요. (' + res.status + ')');
+      error.status = res.status;
+      error.code = 'pages-error';
+      throw error;
+    }
+    return res.text();
   }
+
+  _applyRaw(raw, meta) {
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      const error = new Error('data/office.json 형식이 올바르지 않아요.');
+      error.code = 'invalid-json';
+      throw error;
+    }
+    const next = parseOfficeFile(parsed);
+    const changed = !!meta.force || raw !== this.lastRaw;
+    this.state = next;
+    this.sha = meta.source === 'api' ? meta.sha || this.sha : '';
+    this.lastRaw = raw;
+    this.lastLoadedAt = Date.now();
+    this.source = meta.source;
+    this.status = meta.source === 'pages' ? 'fallback' : 'connected';
+    this.lastError = null;
+    if (changed) this._broadcast();
+    this._emitStatus();
+    return changed;
+  }
+
+  /* 쓰기 ---------------------------------------------------------- */
+
+  _enqueueWrite(fn) {
+    const next = this._writeQueue.then(fn, fn);
+    this._writeQueue = next.catch(function () {});
+    return next;
+  }
+
+  async _deviceTokenErrorIfAny() {
+    if (!this.token) throw new AuthRequiredError();
+  }
+
+  _mutate(mutator, message) {
+    return this._enqueueWrite(async () => {
+      await this._deviceTokenErrorIfAny();
+      let lastError = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const remote = await this._fetchForWrite();
+          const working = parseOfficeFile(remote.data);
+          const result = mutator(working);
+          const file = buildOfficeFile(working);
+          const raw = JSON.stringify(file, null, 2) + '\n';
+          const put = await this._putFile(raw, remote.sha, message);
+          this.state = parseOfficeFile(file);
+          this.sha = (put && put.content && put.content.sha) || this.sha;
+          this.lastRaw = raw;
+          this.etag = '';
+          this.lastLoadedAt = Date.now();
+          this.source = 'api';
+          this.status = 'connected';
+          this.lastError = null;
+          this._broadcast();
+          this._emitStatus();
+          return result;
+        } catch (err) {
+          lastError = err;
+          const retryable =
+            err &&
+            (err.status === 409 || (err.status === 422 && /sha/i.test(String(err.message || ''))));
+          if (retryable && attempt === 0) continue;
+          throw err;
+        }
+      }
+      throw lastError;
+    });
+  }
+
+  async _fetchForWrite() {
+    const res = await fetch(this.contentsUrl + '?ref=' + encodeURIComponent(this.branch), {
+      headers: {
+        Authorization: 'Bearer ' + this.token,
+        Accept: 'application/vnd.github+json',
+      },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw await githubError(res);
+    const data = await res.json();
+    let raw = '';
+    try {
+      raw = fromBase64Utf8(data.content || '');
+    } catch (err) {
+      const error = new Error('원격 data/office.json을 해석하지 못했어요.');
+      error.code = 'decode-error';
+      throw error;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      const error = new Error('원격 data/office.json 형식이 올바르지 않아요.');
+      error.code = 'invalid-json';
+      throw error;
+    }
+    return { data: parsed, sha: data.sha || '' };
+  }
+
+  async _putFile(raw, sha, message) {
+    const payload = {
+      message: message || 'office: update data/office.json',
+      content: toBase64Utf8(raw),
+      branch: this.branch,
+    };
+    if (sha) payload.sha = sha;
+    const res = await fetch(this.contentsUrl, {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer ' + this.token,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      cache: 'no-store',
+    });
+    if (!res.ok) throw await githubError(res);
+    return res.json();
+  }
+
+  /* 메모 ---------------------------------------------------------- */
 
   async addMemo(memo) {
     const item = {
-      title: String(memo.title || '').trim(),
-      body: String(memo.body || '').trim(),
-      author: String(memo.author || '').trim() || '이름 없는 피클',
-      pinned: !!memo.pinned,
+      id: newId(),
+      title: str(memo && memo.title),
+      body: str(memo && memo.body),
+      author: str(memo && memo.author, '이름 없는 피클'),
+      pinned: !!(memo && memo.pinned),
       createdAt: Date.now(),
     };
-    const r = this.api.push(this._ref(this.base + '/memos'));
-    await this.api.set(r, item);
-    return Object.assign({ id: r.key }, item);
+    return this._mutate(
+      function (state) {
+        if (!state.memos.some((m) => m.id === item.id)) state.memos.push(item);
+        return item;
+      },
+      'office: 메모 추가 — ' + summarize(item.title)
+    );
   }
 
   async setMemoPinned(id, pinned) {
-    await this.api.update(this._ref(this.base + '/memos/' + id), { pinned: !!pinned });
+    return this._mutate(
+      function (state) {
+        const index = state.memos.findIndex((m) => m.id === id);
+        if (index === -1) throw itemNotFound('메모');
+        state.memos[index] = Object.assign({}, state.memos[index], { pinned: !!pinned });
+        return state.memos[index];
+      },
+      'office: 메모 고정 변경 — ' + id
+    );
   }
 
   async deleteMemo(id) {
-    await this.api.remove(this._ref(this.base + '/memos/' + id));
+    return this._mutate(
+      function (state) {
+        const before = state.memos.length;
+        state.memos = state.memos.filter((m) => m.id !== id);
+        if (state.memos.length === before) throw itemNotFound('메모');
+        return true;
+      },
+      'office: 메모 삭제 — ' + id
+    );
   }
+
+  /* 할 일 --------------------------------------------------------- */
 
   async addTodo(todo) {
     const item = {
-      text: String(todo.text || '').trim(),
-      assignee: String(todo.assignee || '').trim(),
-      author: String(todo.author || '').trim() || '이름 없는 피클',
+      id: newId(),
+      text: str(todo && (todo.text || todo.title)),
+      assignee: str(todo && todo.assignee),
+      author: str(todo && todo.author, '이름 없는 피클'),
       done: false,
       createdAt: Date.now(),
       doneAt: 0,
     };
-    const r = this.api.push(this._ref(this.base + '/todos'));
-    await this.api.set(r, item);
-    return Object.assign({ id: r.key }, item);
+    return this._mutate(
+      function (state) {
+        if (!state.todos.some((t) => t.id === item.id)) state.todos.push(item);
+        return item;
+      },
+      'office: 할 일 추가 — ' + summarize(item.text)
+    );
   }
 
   async setTodoDone(id, done) {
-    await this.api.update(this._ref(this.base + '/todos/' + id), {
-      done: !!done,
-      doneAt: done ? Date.now() : 0,
-    });
+    return this._mutate(
+      function (state) {
+        const index = state.todos.findIndex((t) => t.id === id);
+        if (index === -1) throw itemNotFound('할 일');
+        state.todos[index] = Object.assign({}, state.todos[index], {
+          done: !!done,
+          doneAt: done ? Date.now() : 0,
+        });
+        return state.todos[index];
+      },
+      'office: 할 일 완료 변경 — ' + id
+    );
   }
 
   async deleteTodo(id) {
-    await this.api.remove(this._ref(this.base + '/todos/' + id));
+    return this._mutate(
+      function (state) {
+        const before = state.todos.length;
+        state.todos = state.todos.filter((t) => t.id !== id);
+        if (state.todos.length === before) throw itemNotFound('할 일');
+        return true;
+      },
+      'office: 할 일 삭제 — ' + id
+    );
   }
+
+  /* 실시간 소식 --------------------------------------------------- */
 
   async addFeed(entry) {
     const item = {
-      name: String(entry.name || '').trim() || '이름 없는 피클',
-      status: STATUSES[entry.status] ? entry.status : 'idle',
-      message: String(entry.message || '').trim(),
+      id: newId(),
+      name: str(entry && entry.name, '이름 없는 피클'),
+      status: STATUSES[entry && entry.status] ? entry.status : 'idle',
+      message: str(entry && entry.message),
       createdAt: Date.now(),
     };
-    const r = this.api.push(this._ref(this.base + '/feed'));
-    await this.api.set(r, item);
-    return Object.assign({ id: r.key }, item);
+    return this._mutate(
+      function (state) {
+        if (!state.feed.some((f) => f.id === item.id)) {
+          state.feed = sortByCreatedDesc(state.feed.concat([item])).slice(0, 200);
+        }
+        return item;
+      },
+      'office: 소식 남기기 — ' + summarize(item.message)
+    );
   }
 
-  async setPresence(presence) {
-    const r = this._ref(this.base + '/presence/' + presence.id);
-    if (!this._presenceHooked) {
-      // 창을 닫거나 연결이 끊기면 내 상태 표시를 지운다.
-      this.api.onDisconnect(r).remove();
-      this._presenceHooked = true;
-    }
-    await this.api.set(r, {
-      name: String(presence.name || '').trim() || '이름 없는 피클',
-      status: STATUSES[presence.status] ? presence.status : 'idle',
+  /** 접속 상태는 공용 파일에 커밋하지 않고 이 브라우저 화면에서만 유지한다. */
+  setPresence(presence) {
+    const id = str(presence && presence.id, 'me');
+    this.presence = {};
+    this.presence[id] = {
+      name: str(presence && presence.name, '이름 없는 피클'),
+      status: STATUSES[presence && presence.status] ? presence.status : 'idle',
       updatedAt: Date.now(),
-    });
+    };
+    this.ev.emit('presence');
+    return Promise.resolve();
   }
+
+  /* AI 팀원 ------------------------------------------------------- */
 
   async setAgent(agent) {
-    const id = agent.id || 'ag' + newId().slice(0, 10);
-    const row = normalizeAgent(Object.assign({}, agent, { updatedAt: Date.now() }));
-    // normalizeAgent 는 updatedAt 을 살려 두므로 한 번 더 채운다.
-    row.updatedAt = Date.now();
-    const r = this._ref(this.base + '/agents/' + id);
-    await this.api.update(r, row);
-    return id;
+    const id = (agent && agent.id) || 'ag' + newId().slice(0, 10);
+    const incoming = Object.assign({}, agent || {});
+    delete incoming.id;
+    return this._mutate(
+      function (state) {
+        const existing = state.agents[id] || {};
+        const next = normalizeAgent(Object.assign({}, existing, incoming, { updatedAt: Date.now() }));
+        state.agents[id] = next;
+        return id;
+      },
+      'office: 팀원 수정 — ' + (incoming.name || id)
+    );
   }
 
   async removeAgent(id) {
-    await this.api.remove(this._ref(this.base + '/agents/' + id));
+    return this._mutate(
+      function (state) {
+        if (!state.agents[id]) return false;
+        delete state.agents[id];
+        return true;
+      },
+      'office: 팀원 삭제/기본값 복원 — ' + id
+    );
   }
 
+  /* 작업 지시 ----------------------------------------------------- */
+
   async addTask(task) {
-    const item = Object.assign(normalizeTask(task), {
-      status: 'requested',
-      updatedAt: 0,
-      doneAt: 0,
-      createdAt: Date.now(),
-    });
-    const r = this.api.push(this._ref(this.base + '/tasks'));
-    await this.api.set(r, item);
-    return Object.assign({ id: r.key }, item);
+    const item = normalizeTask(task || {});
+    item.id = newId();
+    item.status = 'requested';
+    item.updatedAt = 0;
+    item.doneAt = 0;
+    item.createdAt = Date.now();
+    return this._mutate(
+      function (state) {
+        if (!state.tasks.some((t) => t.id === item.id)) state.tasks.push(item);
+        return item;
+      },
+      'office: 지시 추가 — ' + summarize(item.title)
+    );
   }
 
   async updateTask(id, patch) {
-    const clean = Object.assign({}, patch, { updatedAt: Date.now() });
-    if ('status' in patch) clean.doneAt = patch.status === 'done' ? Date.now() : 0;
-    await this.api.update(this._ref(this.base + '/tasks/' + id), clean);
+    const now = Date.now();
+    return this._mutate(
+      function (state) {
+        const index = state.tasks.findIndex((t) => t.id === id);
+        if (index === -1) throw itemNotFound('지시');
+        const current = state.tasks[index];
+        const clean = Object.assign({}, patch || {});
+        delete clean.id;
+        delete clean.createdAt;
+        if ('status' in clean) {
+          clean.status = normalizeStage(clean.status);
+          clean.doneAt = clean.status === 'done' ? now : 0;
+        }
+        state.tasks[index] = normalizeTask(
+          Object.assign({}, current, clean, { id: id, updatedAt: now })
+        );
+        return state.tasks[index];
+      },
+      'office: 지시 업데이트 — ' + id
+    );
   }
 
   async deleteTask(id) {
-    await this.api.remove(this._ref(this.base + '/tasks/' + id));
+    return this._mutate(
+      function (state) {
+        const before = state.tasks.length;
+        state.tasks = state.tasks.filter((t) => t.id !== id);
+        if (state.tasks.length === before) throw itemNotFound('지시');
+        return true;
+      },
+      'office: 지시 삭제 — ' + id
+    );
   }
 
+  /* 자료실 -------------------------------------------------------- */
+
   async addArchive(archive) {
-    const item = Object.assign(normalizeArchive(archive), { createdAt: Date.now() });
-    const r = this.api.push(this._ref(this.base + '/archives'));
-    await this.api.set(r, item);
-    return Object.assign({ id: r.key }, item);
+    const item = normalizeArchive(archive || {});
+    item.id = newId();
+    item.createdAt = Date.now();
+    return this._mutate(
+      function (state) {
+        if (!state.archives.some((a) => a.id === item.id)) state.archives.push(item);
+        return item;
+      },
+      'office: 자료 추가 — ' + summarize(item.title)
+    );
   }
 
   async updateArchive(id, patch) {
-    const clean = normalizeArchive(patch);
-    await this.api.update(this._ref(this.base + '/archives/' + id), {
-      title: clean.title,
-      category: clean.category,
-      date: clean.date,
-      summary: clean.summary,
-      url: clean.url,
-      image: clean.image,
-    });
+    return this._mutate(
+      function (state) {
+        const index = state.archives.findIndex((a) => a.id === id);
+        if (index === -1) throw itemNotFound('자료');
+        const clean = normalizeArchive(patch || {});
+        const current = state.archives[index];
+        state.archives[index] = Object.assign({}, current, {
+          title: clean.title,
+          category: clean.category,
+          date: clean.date,
+          summary: clean.summary,
+          url: clean.url,
+          image: clean.image,
+        });
+        return state.archives[index];
+      },
+      'office: 자료 수정 — ' + id
+    );
   }
 
   async deleteArchive(id) {
-    await this.api.remove(this._ref(this.base + '/archives/' + id));
+    return this._mutate(
+      function (state) {
+        const before = state.archives.length;
+        state.archives = state.archives.filter((a) => a.id !== id);
+        if (state.archives.length === before) throw itemNotFound('자료');
+        return true;
+      },
+      'office: 자료 삭제 — ' + id
+    );
   }
+}
+
+function itemNotFound(label) {
+  const error = new Error(label + ' 항목을 찾을 수 없어요. 이미 지워졌거나 최신 파일로 바뀌었어요.');
+  error.code = 'item-not-found';
+  return error;
 }
 
 /* ------------------------------------------------------------------ */
 /* 팩토리                                                              */
 /* ------------------------------------------------------------------ */
 
-export async function createStore(options) {
-  const opts = options || {};
-  const roomId = opts.roomId || 'joint-office';
-
-  if (!opts.isConfigured) {
-    return new LocalStore({ roomId: roomId, reason: 'not-configured' });
-  }
-
-  try {
-    const mods = await Promise.all([
-      import(FIREBASE_BASE + '/firebase-app.js'),
-      import(FIREBASE_BASE + '/firebase-database.js'),
-    ]);
-    const appMod = mods[0];
-    const dbMod = mods[1];
-    const app = appMod.initializeApp(opts.firebaseConfig);
-    const database = dbMod.getDatabase(app);
-    return new CloudStore({ api: dbMod, database: database, roomId: roomId });
-  } catch (err) {
-    console.error('[AI 비서실] Firebase 연결에 실패해 로컬 모드로 시작합니다.', err);
-    return new LocalStore({ roomId: roomId, reason: 'firebase-error' });
-  }
+export function createStore(options) {
+  return new GitHubStore(options || {});
 }

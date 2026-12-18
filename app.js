@@ -3,10 +3,10 @@
  * 빌드 도구 없이 ES 모듈만으로 동작합니다.
  */
 
-import { isFirebaseReady, firebaseConfig, roomId, roomName } from './firebase-config.js';
+import { roomName, refreshIntervalMs } from './config.js';
 import {
   createStore,
-  LocalStore,
+  AuthRequiredError,
   STATUSES,
   statusOf,
   TASK_STAGES,
@@ -42,7 +42,8 @@ const state = {
   archiveFilter: 'all',
   profile: { name: DEFAULT_NAME, status: 'idle' },
   presenceId: '',
-  switchedToLocal: false,
+  refreshing: false,
+  tokenModalMessage: '',
   activeTab: 'home',
   openAgent: '',
   openResult: '',
@@ -234,27 +235,54 @@ function heroDateText() {
 function renderConnection() {
   const badge = $('connBadge');
   const label = $('connLabel');
-  const live = state.store && state.store.mode === 'cloud';
-  badge.dataset.state = live ? 'live' : 'local';
-
+  const store = state.store;
+  const status = store ? store.status : 'loading';
   const narrow = window.matchMedia && window.matchMedia('(max-width: 480px)').matches;
-  if (live) {
-    label.textContent = narrow ? '실시간' : '연결됨';
+  const connected = status === 'connected' || status === 'fallback';
+
+  if (connected) {
+    badge.dataset.state = 'live';
+    label.textContent = narrow ? 'GitHub' : 'GitHub 연결됨';
+    label.title =
+      status === 'fallback'
+        ? 'GitHub API 대신 웹 페이지 사본에서 읽었어요'
+        : 'GitHub 저장소 a01087522080/YSD · data/office.json 연결됨';
+  } else if (status === 'error') {
+    badge.dataset.state = 'local';
+    label.textContent = narrow ? '오류' : 'GitHub 연결 오류';
+    label.title = (store && store.lastError && store.lastError.message) || 'GitHub 파일을 불러오지 못했어요';
   } else {
-    label.textContent = narrow ? '로컬 모드' : '로컬 미리보기 모드';
+    badge.dataset.state = 'local';
+    label.textContent = narrow ? '불러오는 중' : 'GitHub 불러오는 중';
+    label.title = 'data/office.json을 불러오는 중';
   }
-  label.title = live ? '실시간 연결됨' : '로컬 미리보기 모드';
 
   const banner = $('modeBanner');
-  if (live) {
-    banner.hidden = true;
-  } else {
+  if (status === 'error') {
     banner.hidden = false;
-    $('modeBannerText').textContent = state.switchedToLocal
-      ? '실시간 DB에 연결하지 못해 로컬 저장소로 동작 중이에요'
-      : '실시간 DB 연결 준비 중 · 현재 로컬 저장소로 동작 중';
+    $('modeBannerText').textContent =
+      'GitHub 저장소 파일을 불러오지 못했어요. 새로고침을 눌러 다시 시도해 주세요.';
+  } else {
+    banner.hidden = true;
   }
-  $('footMode').textContent = live ? '실시간 연결됨' : '로컬 미리보기 모드';
+  $('footMode').textContent =
+    status === 'fallback'
+      ? 'GitHub 저장소 파일 · 웹 페이지 사본'
+      : connected
+        ? 'GitHub 저장소 파일 · data/office.json'
+        : status === 'error'
+          ? 'GitHub 연결 오류'
+          : 'GitHub 불러오는 중…';
+
+  const tokenBtn = $('tokenBtn');
+  if (tokenBtn) {
+    const hasToken = !!(store && store.hasToken && store.hasToken());
+    tokenBtn.classList.toggle('has-token', hasToken);
+    tokenBtn.title = hasToken ? 'GitHub 토큰 저장됨 · 클릭해서 변경/삭제' : 'GitHub 토큰 설정';
+    tokenBtn.setAttribute('aria-label', tokenBtn.title);
+  }
+  const refreshBtn = $('refreshBtn');
+  if (refreshBtn) refreshBtn.disabled = state.refreshing;
 }
 
 function renderProfile() {
@@ -651,10 +679,10 @@ function renderFeed() {
 function renderStats() {
   const tasks = state.tasks || [];
   const working = tasks.filter(function (t) {
-    return t.status === 'working';
+    return t.status === 'in_progress';
   }).length;
   const review = tasks.filter(function (t) {
-    return t.status === 'review';
+    return t.status === 'needs_review';
   }).length;
   const open = tasks.filter(function (t) {
     return t.status !== 'done';
@@ -721,7 +749,7 @@ function renderTasks() {
   list.textContent = '';
 
   const all = state.tasks.slice();
-  const counts = { requested: 0, working: 0, review: 0, done: 0 };
+  const counts = { requested: 0, in_progress: 0, needs_review: 0, done: 0 };
   all.forEach(function (task) {
     counts[TASK_STAGES[task.status] ? task.status : 'requested'] += 1;
   });
@@ -1330,6 +1358,30 @@ function makeDeleteButton(onConfirm, label) {
 
 function reportWriteError(err) {
   console.error('[AI 비서실] 저장 실패', err);
+  const code = err && err.code;
+  if (
+    err instanceof AuthRequiredError ||
+    code === 'auth-required' ||
+    code === 'token-invalid' ||
+    (code === 'forbidden' && /token|permission|resource not accessible|권한/i.test(String(err.message || '')))
+  ) {
+    let message = '';
+    if (code === 'token-invalid') {
+      message = '저장된 GitHub 토큰이 올바르지 않아요. 새 토큰으로 다시 설정해 주세요.';
+    } else if (code === 'forbidden') {
+      message = '토큰에 YSD 저장소 Contents Read/Write 권한이 필요해요.';
+    } else if (err instanceof AuthRequiredError) {
+      message = '';
+    } else if (err && err.message) {
+      message = err.message;
+    }
+    openTokenModal(message);
+    return;
+  }
+  if (code === 'rate-limit') {
+    toast('GitHub API 한도에 걸렸어요. 잠시 뒤 다시 시도해 주세요.');
+    return;
+  }
   toast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
 }
 
@@ -1382,11 +1434,15 @@ function attachStore(store) {
     renderArchives();
     renderStats();
   });
-  store.onError(function () {
-    if (state.store.mode !== 'cloud' || state.switchedToLocal) return;
-    state.switchedToLocal = true;
-    attachStore(new LocalStore({ roomId: roomId, reason: 'firebase-error' }));
-    toast('실시간 연결이 끊겨 로컬 저장소로 이어서 동작해요');
+  if (typeof store.onStatus === 'function') {
+    store.onStatus(function () {
+      renderConnection();
+    });
+  }
+  store.onError(function (info) {
+    renderConnection();
+    if (info && info.silent) return;
+    toast('GitHub에서 최신 내용을 불러오지 못했어요. 새로고침을 눌러 다시 시도해 주세요.');
   });
 
   pushPresence();
@@ -1768,6 +1824,171 @@ function bindFeed() {
 }
 
 /* ------------------------------------------------------------------ */
+/* 새로고침 · GitHub 토큰                                              */
+/* ------------------------------------------------------------------ */
+
+async function refreshData(manual) {
+  if (!state.store || state.refreshing) return;
+  state.refreshing = true;
+  const button = $('refreshBtn');
+  if (button) button.classList.add('is-spinning');
+  renderConnection();
+  try {
+    const changed = await state.store.refresh({ force: true, silent: !manual });
+    if (manual) toast(changed ? '최신 내용을 불러왔어요' : '이미 최신 내용이에요');
+  } catch (err) {
+    if (manual) toast('최신 내용을 불러오지 못했어요');
+  } finally {
+    state.refreshing = false;
+    if (button) button.classList.remove('is-spinning');
+    renderConnection();
+  }
+}
+
+function bindRefresh() {
+  const button = $('refreshBtn');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    refreshData(true);
+  });
+}
+
+function updateTokenModalState() {
+  const store = state.store;
+  const hasToken = !!(store && store.hasToken && store.hasToken());
+  const stateNode = $('tokenSavedState');
+  if (stateNode) {
+    stateNode.textContent = hasToken
+      ? '토큰이 저장되어 있어요. 새 토큰을 입력하면 교체하고, 아무것도 입력하지 않고 닫으면 그대로 둬요.'
+      : '아직 저장된 토큰이 없어요. 읽기는 토큰 없이도 되고, 웹에서 저장할 때만 필요해요.';
+  }
+  const removeBtn = $('tokenRemoveBtn');
+  if (removeBtn) removeBtn.hidden = !hasToken;
+  const input = $('tokenInput');
+  if (input) {
+    input.placeholder = hasToken ? '저장된 토큰을 바꾸려면 새 토큰 입력' : 'github_pat_...';
+  }
+}
+
+function openTokenModal(message) {
+  const modal = $('tokenModal');
+  if (!modal) return;
+  state.tokenModalMessage = message || '';
+  const note = $('tokenModalError');
+  if (note) {
+    note.textContent = state.tokenModalMessage;
+    note.hidden = !state.tokenModalMessage;
+  }
+  const input = $('tokenInput');
+  if (input) input.value = '';
+  updateTokenModalState();
+  modal.hidden = false;
+  document.body.classList.add('modal-open');
+  window.setTimeout(function () {
+    if (input) input.focus();
+  }, 30);
+}
+
+function closeTokenModal() {
+  const modal = $('tokenModal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove('modal-open');
+  const input = $('tokenInput');
+  if (input) input.value = '';
+  const note = $('tokenModalError');
+  if (note) {
+    note.textContent = '';
+    note.hidden = true;
+  }
+}
+
+function bindTokenModal() {
+  const modal = $('tokenModal');
+  const openBtn = $('tokenBtn');
+  if (!modal || !openBtn) return;
+
+  openBtn.addEventListener('click', function () {
+    openTokenModal('');
+  });
+
+  const closeBtn = $('tokenModalClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeTokenModal);
+  const cancelBtn = $('tokenCancelBtn');
+  if (cancelBtn) cancelBtn.addEventListener('click', closeTokenModal);
+
+  modal.addEventListener('click', function (event) {
+    if (event.target === modal) closeTokenModal();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || modal.hidden) return;
+    closeTokenModal();
+    openBtn.focus();
+  });
+
+  const form = $('tokenForm');
+  if (form) {
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const input = $('tokenInput');
+      const value = String((input && input.value) || '').trim();
+      const note = $('tokenModalError');
+      if (!value) {
+        if (state.store && state.store.hasToken && state.store.hasToken()) {
+          closeTokenModal();
+          return;
+        }
+        if (note) {
+          note.textContent = '토큰을 입력해 주세요.';
+          note.hidden = false;
+        }
+        if (input) input.focus();
+        return;
+      }
+
+      const saveBtn = $('tokenSaveBtn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '확인 중…';
+      }
+      try {
+        const result = state.store && state.store.checkToken
+          ? await state.store.checkToken(value)
+          : { ok: true };
+        if (!result.ok) {
+          if (note) {
+            note.textContent = result.message || '토큰을 확인하지 못했어요.';
+            note.hidden = false;
+          }
+          return;
+        }
+        state.store.setToken(value);
+        renderConnection();
+        closeTokenModal();
+        toast('GitHub 토큰을 저장했어요');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '저장';
+        }
+      }
+    });
+  }
+
+  const removeBtn = $('tokenRemoveBtn');
+  if (removeBtn) {
+    removeBtn.addEventListener('click', function () {
+      if (!state.store) return;
+      state.store.clearToken();
+      renderConnection();
+      updateTokenModalState();
+      toast('저장된 GitHub 토큰을 삭제했어요');
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* 시작                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -1798,6 +2019,8 @@ async function main() {
   bindTodos();
   bindArchives();
   bindFeed();
+  bindRefresh();
+  bindTokenModal();
 
   switchTab(initialTab(), false);
   renderProfile();
@@ -1808,15 +2031,21 @@ async function main() {
     $('heroDate').textContent = heroDateText();
   }, 30000);
 
-  const store = await createStore({
-    isConfigured: isFirebaseReady(),
-    firebaseConfig: firebaseConfig,
-    roomId: roomId,
-  });
-
+  const store = createStore({});
   attachStore(store);
   renderProfile();
   renderAll();
+
+  window.setInterval(function () {
+    if (!state.store) return;
+    state.store.refresh({ silent: true }).catch(function () {});
+  }, refreshIntervalMs);
+
+  try {
+    await store.refresh({ force: true, silent: false });
+  } catch (err) {
+    /* 오류 배너·토스트는 store의 error/status 이벤트가 처리한다 */
+  }
 
   if (window.matchMedia) {
     const narrowQuery = window.matchMedia('(max-width: 480px)');
@@ -1828,10 +2057,6 @@ async function main() {
     } else if (typeof narrowQuery.addListener === 'function') {
       narrowQuery.addListener(onNarrowChange);
     }
-  }
-
-  if (store.mode === 'local' && store.reason === 'firebase-error') {
-    toast('실시간 DB에 연결하지 못해 로컬 미리보기로 시작했어요');
   }
 }
 
