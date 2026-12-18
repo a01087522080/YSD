@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T15:35:05+09:00",
+  "updatedAt": "2026-12-18T15:39:47+09:00",
   "agents": {
     "haneul": {
       "emoji": "🌤️",
@@ -65,6 +65,21 @@
       "title": "[뉴스 게시] 전남광주시 조례는 '시군구', 행정코드는 '시구군'",
       "updatedAt": 1797575289163,
       "id": "-P96e5eI0HbbIT3VnSWP"
+    },
+    {
+      "assignee": "클로드",
+      "author": "하늘",
+      "createdAt": 1797575987368,
+      "detail": "GitHub(YSD/threads-news)에 image.png(4:5)와 post.md 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-jeonnam-basic-income",
+      "doneAt": 0,
+      "due": "2026-12-18",
+      "priority": "high",
+      "result": "",
+      "resultUrl": "",
+      "status": "requested",
+      "title": "[뉴스 게시] 연 1,495억 전남 농어촌 기본소득, 1년도 안 돼 인구 증가 효과 '끝'",
+      "updatedAt": 1797575987368,
+      "id": "-P96djYJ70ebMYfPQI4ox"
     }
   ],
   "todos": [
@@ -155,6 +170,17 @@
       "title": "전남광주시 조례는 '시군구', 행정코드는 '시구군'",
       "url": "https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-sigungu-vs-sigugun",
       "id": "-P96cbANiWqYcfiGZIv7"
+    },
+    {
+      "author": "하늘",
+      "category": "threads",
+      "createdAt": 1797575987368,
+      "date": "2026-12-18",
+      "image": "threads-news/2026-12-18-jeonnam-basic-income/image.png",
+      "summary": "신안·곡성 농어촌 기본소득, 내년 사업비 연 1,495억. 신안 4개월·곡성 2개월 연속 인구 감소.",
+      "title": "연 1,495억 전남 농어촌 기본소득, 1년도 안 돼 인구 증가 효과 '끝'",
+      "url": "https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-18-jeonnam-basic-income",
+      "id": "-P96dcpYBN3SKhXaDF_tM"
     }
   ],
   "memos": [
@@ -208,6 +234,13 @@
     }
   ],
   "feed": [
+    {
+      "createdAt": 1797575987368,
+      "message": "3번 전남 농어촌 기본소득 기사 자료 GitHub에 올리고 클로드님께 게시 지시 등록했습니다!",
+      "name": "하늘",
+      "status": "working",
+      "id": "mFhVqxh23C6z9HISo"
+    },
     {
       "createdAt": 1797575705410,
       "message": "기존 드라이브 자료를 GitHub(YSD/threads-news/)로 모두 이관하고 지시·자료실 링크를 업데이트했습니다. 클로드님, GitHub 폴더 기준으로 확인 부탁드려요!",
