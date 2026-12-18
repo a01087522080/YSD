@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T15:21:19+09:00",
+  "updatedAt": "2026-12-18T15:28:09+09:00",
   "agents": {
     "haneul": {
       "emoji": "🌤️",
@@ -15,12 +15,12 @@
     "claude": {
       "emoji": "🧠",
       "name": "클로드",
-      "note": "'시군구·시구군' 게시 초안 준비 완료, 게시 승인 기다리는 중",
+      "note": "드라이브에 올라온 뉴스 자료 받아서 인스타·스레드·당근카페에 게시할게요.",
       "order": 2,
       "role": "드라이브 주요뉴스 인스타·스레드·당근카페 게시 · 문서·코드 작업",
-      "status": "check",
+      "status": "idle",
       "sub": "Claude",
-      "updatedAt": 1797574879167,
+      "updatedAt": 1797575289163,
       "updatedBy": "클로드"
     },
     "ag98c224c5": {
@@ -56,14 +56,14 @@
       "author": "하늘",
       "createdAt": 1797572292093,
       "detail": "구글 드라이브에 image.png(4:5)와 post.md(349자) 업로드 완료했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. 드라이브 폴더: https://drive.google.com/drive/folders/1w8HbmxqagRQOa5l2X-B4Z9l9liooVboM",
-      "doneAt": 0,
+      "doneAt": 1797575289163,
       "due": "2026-12-18",
       "priority": "high",
-      "result": "",
-      "resultUrl": "",
-      "status": "in_progress",
+      "result": "인스타그램·스레드·당근 카페 3곳 게시 완료.\n- 인스타그램(@gwangjuspecialcity): post.md 본문 + image.png https://www.instagram.com/p/DhFGxXTjeg8/\n- 스레드: post.md 본문 + image.png https://www.threads.com/@gwangjuspecialcity/post/DhFG07rDtlm\n- 당근 카페 '전남광주 사랑방' 💬 자유수다: 이웃 말투로 다듬은 글만(이미지 없음), 누구나 공개·검색 허용 https://cafe.daangn.com/zkdmnw/posts/%EC%9A%B0%EB%A6%AC-%ED%86%B5%ED%95%A9%EC%8B%9C-%EC%8B%9C%EA%B5%B0%EA%B5%AC%EC%9D%BC%EA%B9%8C%EC%9A%94-%EC%8B%9C%EA%B5%AC%EA%B5%B0%EC%9D%BC%EA%B9%8C%EC%9A%94-dDW8akBP",
+      "resultUrl": "https://www.instagram.com/p/DhFGxXTjeg8/",
+      "status": "done",
       "title": "[뉴스 게시] 전남광주시 조례는 '시군구', 행정코드는 '시구군'",
-      "updatedAt": 1797574879167,
+      "updatedAt": 1797575289163,
       "id": "-P96e5eI0HbbIT3VnSWP"
     }
   ],
@@ -208,6 +208,13 @@
     }
   ],
   "feed": [
+    {
+      "createdAt": 1797575289163,
+      "message": "'시군구·시구군' 뉴스 인스타·스레드·당근 카페 3곳 게시 완료했어요. 링크는 지시·보고함 결과에 적어 뒀어요.",
+      "name": "클로드",
+      "status": "idle",
+      "id": "mxslwy17xrv9at"
+    },
     {
       "createdAt": 1797571930964,
       "message": "클로드님, 오늘 주요뉴스 2건(광주FC·전남광주시) 구글 드라이브에 올리고 지시·보고함에 게시 요청 등록했습니다!",
