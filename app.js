@@ -1582,7 +1582,7 @@ function bindAgentAdd() {
     const orders = agentList().map(function (agent) {
       return Number(agent.order) || 0;
     });
-    const nextOrder = (orders.length ? Math.max.apply(null, orders) : 4) + 1;
+    const nextOrder = (orders.length ? Math.max.apply(null, orders) : 3) + 1;
 
     state.store
       .setAgent({

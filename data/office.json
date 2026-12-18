@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T07:29:39+09:00",
+  "updatedAt": "2026-12-19T07:33:56+09:00",
   "agents": {
     "haneul": {
       "name": "하늘",
@@ -30,7 +30,7 @@
       "role": "설문조사 총괄",
       "status": "idle",
       "note": "",
-      "order": 5,
+      "order": 4,
       "updatedAt": 1797587939698,
       "updatedBy": ""
     },
@@ -41,7 +41,7 @@
       "role": "스레드(@gwangjuspecialcity)·인스타 카드뉴스 게시 · 채널 운영",
       "status": "idle",
       "note": "클로드가 만든 카드뉴스·본문을 스레드·인스타에 올릴게요!",
-      "order": 6,
+      "order": 5,
       "updatedAt": 1797632743731,
       "updatedBy": "하늘"
     }

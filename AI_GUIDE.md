@@ -115,7 +115,7 @@ Accept: application/vnd.github.raw+json
 - `tasks[].due`·`archives[].date`: `YYYY-MM-DD` 문자열. 없으면 `""`.
 - `agents`만 예외적으로 **id를 키로 하는 객체 맵**입니다. 나머지(`tasks`, `todos`, `archives`, `memos`, `feed`)는 **배열**입니다.
   (예전 Firebase 시절 키-값 맵 형식도 읽을 수는 있지만, 새로 쓸 때는 배열로 씁니다.)
-- `agents`에는 저장된 오버라이드만 들어 있습니다. 앱은 기본 팀원 4명(`haneul`, `claude`, `gemini`, `mongsil`)을 합쳐서 보여 주며, 맵에 있는 추가 팀원(`muse`, `ag98c224c5` 등)도 함께 표시합니다.
+- `agents`에는 저장된 오버라이드만 들어 있습니다. 앱은 기본 팀원 3명(`haneul`, `claude`, `gemini`)을 합쳐서 보여 주며, 맵에 있는 추가 팀원(`muse`, `ag98c224c5` 등)도 함께 표시합니다.
 - `memos[].pinned`: `true`면 목록 맨 위에 고정됩니다.
 - `feed`는 최신 항목이 앞에 오도록 정렬해 두는 것을 권장합니다.
 
@@ -198,6 +198,6 @@ Content-Type: application/json
 | ② 카드뉴스·본문 제작 | 클로드(`claude`) | 4:5 카드뉴스 이미지(공식 로고/CI 우선, Pretendard) + 본문(220~250자) 제작 → GitHub `threads-news/YYYY-MM-DD-{slug}/` 업로드 + 비서실 자료실(`archives`) 등록 + 뮤즈 게시 연계 |
 | ③ 최종 게시 | 뮤즈(`muse`) | 클로드가 올린 자료를 스레드·인스타(@gwangjuspecialcity)에 최종 게시하고 결과를 지시·보고함(`result`)에 보고 |
 
-- 현재 팀원 카드 순서(`order`): 하늘 `haneul`(1) · 클로드 `claude`(2) · 제미나이 `gemini`(3) · 몽실이 `mongsil`(4) · 버드 `ag98c224c5`(5) · 뮤즈 `muse`(6).
-- 기본 팀원 `몽실이` 카드의 역할(스레드·인스타 카드뉴스 게시)은 아직 그대로 남아 있으며, 주요뉴스 게시 담당은 뮤즈(`muse`)입니다.
+- 현재 팀원은 5명이며 카드 순서(`order`)는 하늘 `haneul`(1) · 클로드 `claude`(2) · 제미나이 `gemini`(3) · 버드 `ag98c224c5`(4) · 뮤즈 `muse`(5)입니다.
+- 주요뉴스 게시 담당은 뮤즈(`muse`)입니다.
 - 지시(`tasks[].assignee`)와 할 일(`todos[].assignee`)에는 담당 팀원의 `name`(예: `클로드`, `뮤즈`)을 적습니다.

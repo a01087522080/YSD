@@ -59,7 +59,7 @@ export function categoryOf(key) {
   return ARCHIVE_CATEGORIES[key] || ARCHIVE_CATEGORIES.etc;
 }
 
-/** 기본 AI 팀원 4명. office.json에 저장된 값이 있으면 그 값으로 덮어쓴다. */
+/** 기본 AI 팀원 3명. office.json에 저장된 값이 있으면 그 값으로 덮어쓴다. */
 export const DEFAULT_AGENTS = [
   {
     id: 'haneul',
@@ -90,16 +90,6 @@ export const DEFAULT_AGENTS = [
     status: 'idle',
     note: '',
     order: 3,
-  },
-  {
-    id: 'mongsil',
-    name: '몽실이',
-    sub: '뉴스 채널',
-    emoji: '🐾',
-    role: '스레드·인스타 카드뉴스 게시',
-    status: 'idle',
-    note: '',
-    order: 4,
   },
 ];
 
