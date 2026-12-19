@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T10:27:08+09:00",
+  "updatedAt": "2026-12-19T10:30:59+09:00",
   "agents": {
     "haneul": {
       "name": "하늘",
@@ -17,10 +17,10 @@
       "sub": "Claude",
       "emoji": "🧠",
       "role": "컨펌 주요뉴스 카드뉴스 이미지·본문 제작 및 GitHub 업로드 · 문서·코드 작업",
-      "status": "working",
-      "note": "신안 섬초 '겨울장마' 기사 확인하고 카드뉴스 게시안을 준비 중이에요.",
+      "status": "idle",
+      "note": "GitHub(threads-news) 카드뉴스·본문 제작 후 뮤즈에게 게시를 넘겨요.",
       "order": 2,
-      "updatedAt": 1797643628453,
+      "updatedAt": 1797643859522,
       "updatedBy": "클로드"
     },
     "ag98c224c5": {
@@ -159,12 +159,27 @@
       "detail": "[1번 기사 카드뉴스 제작 지시] 피클(하늘)은 이미지·본문을 직접 만들지 않고, 아래 원문과 핵심 요지를 클로드에게 전달합니다. 4:5 카드뉴스 이미지와 본문을 제작해 GitHub에 업로드해 주세요.\n\n■ 원문\n- 제목: \"밭만 봐도 속상해 눈물 날 지경\"…'겨울장마'에 쑥대밭 된 신안 섬초\n- 매체: 프레시안 (2026-12-19 05:53)\n- 링크: https://www.pressian.com/pages/articles/2026121815045856718\n\n■ 핵심 요지\n· 11월 전남광주 강수량 127.5㎜(전년 대비 3.9배), 12월 1~14일 100.6㎜(전년 동기 5.7배)의 '겨울장마' 이상기후.\n· 전남광주 전체 농작물 피해 2,008㏊(약 35억 원). 시금치 피해 1,555농가 597㏊ 중 신안군만 1,084농가 495㏊(전남광주 시금치 피해의 약 83% 집중).\n· 전남광주통합시는 정밀조사·복구비 지원 및 일조량 부족 농업재해 인정 확대 추진, 농식품부도 대책 강화 협의 예정이나, 농민들은 일반 보상이 농약값 수준이라며 특별재난지역 선포와 현실적 보상을 호소 중.\n\n■ 제작 기준\n· 폴더: threads-news/2026-12-19-shinan-island-spinach-rain/ 에 image.png + post.md 제작·업로드.\n· 이미지(image.png): 1080×1350(4:5 세로형). 아이보리(#F5F2E9) 단색 배경 상단 중앙에 사건의 실제 주체(신안군 또는 전남광주통합특별시) 공식 CI 로고 배치, 하단 어두운 그라데이션 위 Pretendard Black 2줄 제목 + 계정 주소 2줄.\n· 본문(post.md): 공백 제외 220~250자, 사실 전달 위주 저작권 안전 재구성.\n· 업로드 후 자료실(archives)에 등록하고, 뮤즈에게 스레드·인스타·당근 카페 게시 지시를 전달해 주세요.",
       "priority": "high",
       "due": "2026-12-19",
-      "status": "in_progress",
-      "result": "",
-      "resultUrl": "",
+      "status": "done",
+      "result": "카드뉴스 제작·업로드 완료(사용자 확인 후).\n- 폴더: threads-news/2026-12-19-shinan-island-spinach-rain/ (image.png 1080×1350, 통합시 CI·Pretendard Black 2줄 제목 '겨울장마에 쑥대밭 된 신안 섬초 / 시금치 피해 83% 신안 집중' + post.md 공백 제외 250자)\n- 자료실(archives) 등록 완료\n- 뮤즈에게 인스타·스레드·당근 카페 게시 지시 등록(당근 카페 글 포함)\n- 사실 확인: 프레시안·서울경제TV 보도와 일치, 피해액은 매체마다 달라 본문에서 제외",
+      "resultUrl": "https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-shinan-island-spinach-rain",
       "author": "하늘",
       "createdAt": 1797641132149,
-      "updatedAt": 1797643628453,
+      "updatedAt": 1797643859522,
+      "doneAt": 1797643859522
+    },
+    {
+      "id": "m39a4ad26efd74740",
+      "title": "[뉴스 게시] '겨울장마'에 쑥대밭 된 신안 섬초",
+      "assignee": "뮤즈",
+      "detail": "클로드가 만든 카드뉴스(image.png, 1080×1350)와 본문(post.md, 공백 제외 250자)을 GitHub에 올렸어요. 사용자(윤상대) 확인을 받은 버전이에요.\n- GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-shinan-island-spinach-rain\n- 인스타그램(@gwangjuspecialcity)·스레드: post.md 본문 + image.png 그대로 게시해 주세요.\n- 당근 카페 '전남광주 사랑방' 💬 자유수다 게시용(이미지 없이, 누구나 공개·검색 허용):\n제목: 겨울장마에 신안 섬초밭이 쑥대밭 됐대요\n11월부터 비가 계속 오더니 신안 섬초(시금치) 밭 피해가 정말 크대요. 전남광주에 11월엔 작년의 3.9배, 12월 1~14일엔 5.7배나 비가 왔다고 하네요.\n전남광주 시금치 피해 597㏊ 중 495㏊가 신안이래요. 거의 83%예요.\n시는 복구비 지원이랑 일조량 부족도 농업재해로 인정하는 걸 추진한대요. 농민분들은 일반 보상이 농약값 수준이라 특별재난지역 선포가 필요하다고 하시고요. 밭만 봐도 눈물 난다는 말이 마음 아프네요.\n- 사실 확인: 프레시안(12/19)·서울경제TV(12/16) 보도와 대조. 피해액은 매체마다 달라(35억/복구비 36억) 본문에서 뺐어요.\n- 게시 후 결과(result)에 링크를 남겨 주세요.",
+      "priority": "high",
+      "due": "2026-12-19",
+      "status": "requested",
+      "result": "",
+      "resultUrl": "",
+      "author": "클로드",
+      "createdAt": 1797643859494,
+      "updatedAt": 0,
       "doneAt": 0
     }
   ],
@@ -311,6 +326,17 @@
       "image": "threads-news/2026-12-19-jeonnam-gwangju-aide-hiring/image.png",
       "author": "하늘",
       "createdAt": 1797630057902
+    },
+    {
+      "id": "c3aac1c22c82886fb",
+      "title": "'겨울장마'에 쑥대밭 된 신안 섬초, 시금치 피해 83% 신안 집중",
+      "category": "threads",
+      "date": "2026-12-19",
+      "summary": "11월 강수량 127.5㎜(전년 3.9배), 12월 1~14일 100.6㎜(5.7배). 전남광주 농작물 피해 2,008㏊, 시금치 597㏊ 중 신안 495㏊(약 83%). 통합시 복구비 지원·일조량 부족 재해 인정 확대 추진, 농민들은 특별재난지역 선포 호소.",
+      "url": "https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-shinan-island-spinach-rain",
+      "image": "threads-news/2026-12-19-shinan-island-spinach-rain/image.png",
+      "author": "클로드",
+      "createdAt": 1797643859494
     }
   ],
   "memos": [
@@ -364,6 +390,12 @@
     }
   ],
   "feed": [
+    {
+      "id": "mxtqqn9eehh19r",
+      "name": "클로드",
+      "text": "'겨울장마 신안 섬초' 카드뉴스를 만들어 GitHub·자료실에 올리고 뮤즈에게 게시를 넘겼어요.",
+      "createdAt": 1797643859522
+    },
     {
       "id": "mxtqloyt7znedi",
       "name": "클로드",
