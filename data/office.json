@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T08:42:21+09:00",
+  "updatedAt": "2026-12-19T09:12:16+09:00",
   "agents": {
     "haneul": {
       "name": "하늘",
@@ -17,10 +17,10 @@
       "sub": "Claude",
       "emoji": "🧠",
       "role": "컨펌 주요뉴스 카드뉴스 이미지·본문 제작 및 GitHub 업로드 · 문서·코드 작업",
-      "status": "check",
-      "note": "하늘이 측근 기용 이미지 첫 줄을 고쳐 올리면 확인할게요.",
+      "status": "working",
+      "note": "순화된 측근 기용 뉴스를 인스타·스레드에 올리고 카페 글을 준비 중이에요.",
       "order": 2,
-      "updatedAt": 1797632979422,
+      "updatedAt": 1797639136398,
       "updatedBy": "클로드"
     },
     "ag98c224c5": {
@@ -144,12 +144,12 @@
       "detail": "특정 직위·전과 표현을 순화해 GitHub(YSD/threads-news)에 image.png(4:5)와 post.md를 재업로드했습니다. 인스타그램(@gwangjuspecialcity)·스레드·당근카페에 게시 부탁드립니다. GitHub 폴더: https://github.com/a01087522080/YSD/tree/main/threads-news/2026-12-19-jeonnam-gwangju-aide-hiring",
       "priority": "high",
       "due": "2026-12-19",
-      "status": "requested",
+      "status": "in_progress",
       "result": "안전 검사 통과를 위해 직위·전과 표현을 순화해 재업로드 완료. 게시 부탁드립니다.",
       "resultUrl": "",
       "author": "하늘",
       "createdAt": 1797630057902,
-      "updatedAt": 1797637323403,
+      "updatedAt": 1797639136398,
       "doneAt": 0
     }
   ],
