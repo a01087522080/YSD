@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">플로팅 시계</string>
+    <string name="permission_title">다른 앱 위에 표시</string>
+    <string name="permission_granted">권한 허용됨</string>
+    <string name="permission_needed">권한이 필요해요. 눌러서 허용해 주세요.</string>
+    <string name="grant_permission">권한 허용하기</string>
+    <string name="overlay_switch">플로팅 시계 켜기</string>
+    <string name="section_clock">시계</string>
+    <string name="show_clock">시계 표시</string>
+    <string name="show_seconds">초 표시</string>
+    <string name="use_24h">24시간제</string>
+    <string name="show_date">날짜 표시</string>
+    <string name="section_memo">메모</string>
+    <string name="memo_hint">화면에 띄울 메모를 입력하세요</string>
+    <string name="section_style">글자 모양</string>
+    <string name="text_size">글자 크기: %1$d sp</string>
+    <string name="text_color">글자 색</string>
+    <string name="bg_opacity">배경 진하기: %1$d%%</string>
+    <string name="outline">글자 그림자 (가독성)</string>
+    <string name="section_position">위치</string>
+    <string name="lock_position">위치 고정 (드래그 막기)</string>
+    <string name="reset_position">위치 초기화</string>
+    <string name="drag_tip">화면의 시계를 손가락으로 끌어서 옮길 수 있어요.</string>
+    <string name="notif_channel">플로팅 시계 실행 중</string>
+    <string name="notif_title">플로팅 시계 표시 중</string>
+    <string name="notif_text">눌러서 설정 열기</string>
+    <string name="notif_stop">끄기</string>
+    <string name="need_permission_toast">먼저 \'다른 앱 위에 표시\' 권한을 허용해 주세요.</string>
+</resources>
