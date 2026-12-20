@@ -11,6 +11,9 @@ on:
       - ".github/workflows/floating-clock-apk.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +35,18 @@ jobs:
         with:
           name: floating-clock-debug-apk
           path: floating-clock/app/build/outputs/apk/debug/*.apk
+
+      # 휴대폰에서 로그인 없이 바로 받을 수 있도록 고정 주소의 릴리스에 APK를 올린다.
+      # https://github.com/<owner>/<repo>/releases/download/floating-clock-latest/floating-clock.apk
+      - name: Publish APK to release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk floating-clock.apk
+          gh release delete floating-clock-latest --yes --cleanup-tag || true
+          gh release create floating-clock-latest floating-clock.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "플로팅 시계 최신 APK" \
+            --notes "커밋 ${GITHUB_SHA::7} 에서 빌드한 디버그 APK입니다. floating-clock.apk 를 눌러 받아 설치하세요."

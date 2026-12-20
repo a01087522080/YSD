@@ -12,9 +12,12 @@
 
 ## APK 받기
 
-`floating-clock/` 폴더가 바뀌면 GitHub Actions가 디버그 APK를 빌드합니다.
-저장소의 **Actions → Floating clock APK → 최근 실행 → Artifacts**에서 `floating-clock-debug-apk`를 내려받아 압축을 풀고 폰에 설치하세요.
-(처음 설치할 때 "출처를 알 수 없는 앱 설치" 허용이 필요할 수 있습니다.)
+폰 브라우저에서 아래 주소를 열면 바로 받아져요. (로그인 필요 없음)
+
+https://github.com/a01087522080/YSD/releases/download/floating-clock-latest/floating-clock.apk
+
+`floating-clock/` 폴더가 바뀌어 main에 올라가면 GitHub Actions가 새로 빌드해서 이 주소의 파일을 바꿔 둡니다.
+처음 설치할 때 "출처를 알 수 없는 앱 설치" 허용이 필요할 수 있습니다.
 
 ## 처음 실행할 때
 
