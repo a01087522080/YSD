@@ -151,13 +151,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun moveBy(dx: Int, dy: Int) {
         val step = stepPx()
-        val metrics = resources.displayMetrics
-        val margin = (40 * metrics.density).toInt()
-        val x = (prefs.getInt(Prefs.POS_X, Prefs.DEFAULT_POS_X) + dx * step)
-            .coerceIn(0, (metrics.widthPixels - margin).coerceAtLeast(0))
-        val y = (prefs.getInt(Prefs.POS_Y, Prefs.DEFAULT_POS_Y) + dy * step)
-            .coerceIn(0, (metrics.heightPixels - margin).coerceAtLeast(0))
-        prefs.edit().putInt(Prefs.POS_X, x).putInt(Prefs.POS_Y, y).apply()
+        val pos = Prefs.clampPosition(
+            this,
+            prefs.getInt(Prefs.POS_X, Prefs.DEFAULT_POS_X) + dx * step,
+            prefs.getInt(Prefs.POS_Y, Prefs.DEFAULT_POS_Y) + dy * step,
+        )
+        prefs.edit().putInt(Prefs.POS_X, pos.x).putInt(Prefs.POS_Y, pos.y).apply()
     }
 
     /** 한 번 누르면 한 칸, 꾹 누르고 있으면 계속 움직인다. */
