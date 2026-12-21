@@ -26,4 +26,13 @@
     <string name="notif_text">눌러서 설정 열기</string>
     <string name="notif_stop">끄기</string>
     <string name="need_permission_toast">먼저 \'다른 앱 위에 표시\' 권한을 허용해 주세요.</string>
+    <string name="move_buttons_title">버튼으로 옮기기 (꾹 누르면 계속 움직여요, 가운데는 위치 초기화)</string>
+    <string name="step_small">조금</string>
+    <string name="step_medium">보통</string>
+    <string name="step_large">많이</string>
+    <string name="move_up">위로</string>
+    <string name="move_down">아래로</string>
+    <string name="move_left">왼쪽으로</string>
+    <string name="move_right">오른쪽으로</string>
+    <string name="position_value">현재 위치: 가로 %1$d, 세로 %2$d</string>
 </resources>

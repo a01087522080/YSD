@@ -133,15 +133,39 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
+            // 상태바·노치 영역까지 올라갈 수 있도록 시스템 바 여백을 두지 않는다
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                fitInsetsTypes = 0
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
             x = prefs.getInt(Prefs.POS_X, Prefs.DEFAULT_POS_X)
             y = prefs.getInt(Prefs.POS_Y, Prefs.DEFAULT_POS_Y)
         }
 
         attachDrag(view)
+        // 크기가 바뀔 때마다 저장해 두면 설정 화면의 이동 버튼도 끝까지 정확히 움직인다
+        view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val e = prefs.edit()
+            var changed = false
+            fun put(key: String, value: Int) {
+                if (prefs.getInt(key, -1) != value) {
+                    e.putInt(key, value)
+                    changed = true
+                }
+            }
+            put(Prefs.OVERLAY_W, v.width)
+            put(Prefs.OVERLAY_H, v.height)
+            put(Prefs.OVERLAY_PAD_X, v.paddingLeft)
+            put(Prefs.OVERLAY_PAD_Y, v.paddingTop)
+            if (changed) e.apply()
+        }
         windowManager.addView(view, params)
         overlay = view
         applyStyle()
@@ -171,8 +195,9 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                     val dx = event.rawX - touchX
                     val dy = event.rawY - touchY
                     if (abs(dx) > 4 || abs(dy) > 4) moved = true
-                    params.x = startX + dx.toInt()
-                    params.y = startY + dy.toInt()
+                    val pos = Prefs.clampPosition(this, startX + dx.toInt(), startY + dy.toInt())
+                    params.x = pos.x
+                    params.y = pos.y
                     windowManager.updateViewLayout(v, params)
                     true
                 }
@@ -206,7 +231,7 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
                 handler.removeCallbacks(tick)
                 handler.post(tick)
             }
-            Prefs.ENABLED -> Unit
+            Prefs.ENABLED, Prefs.OVERLAY_W, Prefs.OVERLAY_H, Prefs.OVERLAY_PAD_X, Prefs.OVERLAY_PAD_Y -> Unit
             else -> applyStyle()
         }
     }
