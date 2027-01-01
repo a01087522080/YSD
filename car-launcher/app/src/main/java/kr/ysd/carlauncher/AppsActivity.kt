@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.GridView
+import android.widget.LinearLayout
 import android.widget.TextView
 
 /** 설치된 앱 전체 목록. */
@@ -23,15 +24,28 @@ class AppsActivity : Activity() {
             .filter { it.activityInfo.packageName != packageName }
             .sortedBy { it.loadLabel(packageManager).toString() }
 
-        setContentView(GridView(this).apply {
-            setBackgroundColor(Color.BLACK)
-            fitsSystemWindows = true
+        val grid = GridView(this).apply {
             numColumns = 5
             verticalSpacing = dp(12)
             adapter = AppsAdapter(apps)
             setOnItemClickListener { _, _, position, _ ->
                 launch(apps[position])
             }
+        }
+        // Open-Meteo와 CAMS 데이터를 쓰려면 출처를 밝혀야 한다.
+        val credit = TextView(this).apply {
+            text = "날씨: Open-Meteo.com · 미세먼지: Open-Meteo, CAMS"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(Color.LTGRAY)
+            setPadding(0, dp(6), 0, dp(6))
+        }
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
+            fitsSystemWindows = true
+            addView(grid, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(credit)
         })
     }
 
