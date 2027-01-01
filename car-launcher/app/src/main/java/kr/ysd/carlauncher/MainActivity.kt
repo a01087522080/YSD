@@ -128,8 +128,8 @@ class MainActivity : Activity() {
             toast("네이버지도가 설치되어 있지 않습니다")
             return
         }
-        val options = ActivityOptions.makeBasic()
-        if (!bounds.isEmpty) options.setLaunchBounds(bounds)
+        // 빈 영역은 전체 화면을 뜻한다.
+        val options = ActivityOptions.makeBasic().setLaunchBounds(bounds)
         // 공개 API에는 창 모드 지정이 없어 시스템이 읽는 키를 직접 넣는다.
         val bundle = options.toBundle().apply {
             putInt("android.activity.windowingMode", windowingMode)

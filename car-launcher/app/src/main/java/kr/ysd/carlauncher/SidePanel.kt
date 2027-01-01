@@ -65,7 +65,8 @@ class SidePanel(val context: Context) {
         val view = build(aboveStatusBar != null)
         val params = WindowManager.LayoutParams(
             width,
-            WindowManager.LayoutParams.MATCH_PARENT,
+            // 접근성 창은 하단 바 뒤까지 늘어나므로 쓸 수 있는 높이로 정해 준다.
+            context.resources.displayMetrics.heightPixels,
             if (aboveStatusBar != null) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
             else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
