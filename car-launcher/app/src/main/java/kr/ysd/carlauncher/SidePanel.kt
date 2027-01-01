@@ -22,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextClock
 import android.widget.TextView
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,10 +31,9 @@ import java.util.Locale
  * 오른쪽 시계·음악 패널.
  * 화면 안의 일반 버튼을 누르면 홈 화면이 지도 창 앞으로 나올 수 있어, 포커스를 받지 않는 별도 창으로 띄운다.
  */
-class SidePanel(private val context: Context) {
+class SidePanel(val context: Context) {
 
-    private val windowManager =
-        context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private var windowManager: WindowManager? = null
     private val music = MusicController(context, ::render)
     private val weather = WeatherController(context, ::renderWeather) { placeText.text = it }
     private var root: View? = null
@@ -56,20 +56,27 @@ class SidePanel(private val context: Context) {
     private lateinit var progress: ProgressBar
     private lateinit var playPause: ImageButton
 
-    fun show(width: Int, embedded: Boolean) {
+    fun show(width: Int) {
         if (root != null) return
-        val view = build(embedded)
+        // 접근성 창은 상태 표시줄보다 위에 그려져 LTE 표시까지 덮는다.
+        val aboveStatusBar = DockService.overlayWindows
+        val manager = aboveStatusBar
+            ?: context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val view = build(aboveStatusBar != null)
         val params = WindowManager.LayoutParams(
             width,
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            if (aboveStatusBar != null) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+            else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.OPAQUE
         ).apply {
             gravity = Gravity.END or Gravity.TOP
             if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = WindowInsets.Type.navigationBars()
         }
-        windowManager.addView(view, params)
+        manager.addView(view, params)
+        windowManager = manager
         root = view
         music.start()
         weather.start()
@@ -81,7 +88,7 @@ class SidePanel(private val context: Context) {
         main.removeCallbacks(tick)
         music.stop()
         weather.stop()
-        windowManager.removeView(view)
+        windowManager?.removeView(view)
         root = null
     }
 
@@ -116,18 +123,19 @@ class SidePanel(private val context: Context) {
     }
 
     /** 시계, 날씨, 곡 정보, 조작 버튼 네 묶음을 같은 간격으로 놓는다. */
-    private fun build(embedded: Boolean): View = LinearLayout(context).apply {
+    private fun build(aboveStatusBar: Boolean): View = LinearLayout(context).apply {
         val needsDock = !DockService.isEnabled(context)
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setBackgroundColor(Color.BLACK)
-        // 작은 창 방식에서는 맨 위에 시스템 상태 표시가 겹쳐 나온다.
-        setPadding(dp(8), dp(if (embedded) 14 else 30), dp(8), dp(12))
+        // 일반 창이면 맨 위에 시스템 상태 표시가 겹쳐 나온다.
+        setPadding(dp(8), dp(if (aboveStatusBar) 14 else 30), dp(8), dp(12))
 
         addView(clock("a", 14f))
         addView(clock("h:mm", 58f).apply {
             typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
             includeFontPadding = false
+            setOnLongClickListener { switchMapMode(); true }
         })
         addView(clock("M월 d일 EEEE", 15f), rowParams(4))
         addSpace()
@@ -150,7 +158,7 @@ class SidePanel(private val context: Context) {
             contentDescription = "음악 앱 열기"
             setOnClickListener { music.openApp() }
         }
-        val artSize = dp(if (needsDock) 110 else if (embedded) 172 else 140)
+        val artSize = dp(if (needsDock) 110 else 172)
         addView(art, LinearLayout.LayoutParams(artSize, artSize))
         title = label(17f).apply { setOnClickListener { music.openApp() } }
         artist = label(13f).apply { setTextColor(Color.LTGRAY) }
@@ -186,9 +194,6 @@ class SidePanel(private val context: Context) {
             )
         }, rowParams(10))
 
-        if (!embedded) {
-            addView(wideButton("지도 맨 위까지 채우기", 42) { MapHost.setUp(context) }, rowParams(8))
-        }
         if (needsDock) {
             addView(wideButton("하단 바 바꾸기", 42) {
                 context.openSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -197,6 +202,14 @@ class SidePanel(private val context: Context) {
                 context.openSafely(Intent(context, AppsActivity::class.java))
             }, rowParams(6))
         }
+    }
+
+    private fun switchMapMode() {
+        val mode = MapMode(context)
+        mode.fillTop = !mode.fillTop
+        val message = if (mode.fillTop) "지도를 맨 위까지 채웁니다" else "지도를 작은 창으로 엽니다"
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        context.openSafely(Intent(context, MainActivity::class.java))
     }
 
     private fun LinearLayout.addSpace() =

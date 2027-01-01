@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.AdaptiveIconDrawable
@@ -24,7 +25,7 @@ import android.widget.LinearLayout
 /**
  * 박스의 하단 바 위에 우리 앱 바를 덮는다.
  * 시스템 바보다 위에 그릴 수 있는 일반 앱 창은 접근성 창뿐이라 접근성 서비스를 쓴다.
- * 화면 내용이나 이벤트는 받지 않는다.
+ * 어떤 앱이 앞에 왔는지만 받고 화면 내용은 읽지 않는다.
  */
 class DockService : AccessibilityService() {
 
@@ -34,20 +35,35 @@ class DockService : AccessibilityService() {
     override fun onServiceConnected() {
         instance = this
         update()
+        LauncherOverlay.rebuild()
+        onConnected?.invoke()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        instance = null
         hide()
+        LauncherOverlay.beforeDisconnect()
+        instance = null
+        LauncherOverlay.rebuild()
         return super.onUnbind(intent)
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val name = event?.packageName?.toString() ?: return
+        val screen = event.className?.toString() ?: return
+        // 키보드나 알림 같은 창은 무시하고 앱 화면이 바뀔 때만 반응한다.
+        try {
+            packageManager.getActivityInfo(ComponentName(name, screen), 0)
+        } catch (e: PackageManager.NameNotFoundException) {
+            return
+        }
+        LauncherOverlay.setMapInFront(name == NAVER_MAP)
+    }
+
     override fun onInterrupt() = Unit
 
     private fun update() {
         hide()
-        if (!launcherVisible) return
+        if (!shown) return
         val height = systemBarHeight()
         if (height > 0) {
             root = build(height).also {
@@ -159,11 +175,17 @@ class DockService : AccessibilityService() {
 
     companion object {
         private var instance: DockService? = null
-        private var launcherVisible = false
+        private var shown = false
+        var onConnected: (() -> Unit)? = null
+        val isConnected get() = instance != null
+
+        /** 접근성 창을 띄울 수 있는 WindowManager. 서비스가 꺼져 있으면 null. */
+        val overlayWindows: WindowManager? get() = instance?.windowManager
         private const val ICON_RATIO = 0.68f
 
-        fun setLauncherVisible(visible: Boolean) {
-            launcherVisible = visible
+        fun setShown(visible: Boolean) {
+            if (shown == visible) return
+            shown = visible
             instance?.update()
         }
 

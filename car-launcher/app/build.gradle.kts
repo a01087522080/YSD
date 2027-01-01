@@ -10,18 +10,12 @@ android {
         applicationId = "kr.ysd.carlauncher"
         minSdk = 29
         targetSdk = 33
-        versionCode = 5
-        versionName = "0.5-test"
+        versionCode = 6
+        versionName = "0.6-test"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { aidl = true }
     kotlinOptions { jvmTarget = "17" }
-}
-
-dependencies {
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
 }
