@@ -1,8 +1,10 @@
 package kr.ysd.carlauncher
 
+import android.Manifest
 import android.app.Activity
 import android.app.ActivityOptions
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
@@ -19,6 +21,7 @@ class MainActivity : Activity() {
     private lateinit var mapArea: TextView
     private lateinit var panel: SidePanel
     private var openMapOnStart = true
+    private var askedLocation = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,11 +62,30 @@ class MainActivity : Activity() {
         super.onStart()
         if (!Settings.canDrawOverlays(this)) return
         panel.show((resources.displayMetrics.widthPixels * (1 - MAP_RATIO)).toInt())
-        if (openMapOnStart) {
-            openMapOnStart = false
-            mapArea.post { openMap() }
+        if (!openMapOnStart) return
+        // 지도가 권한 창을 가리지 않도록 답을 받은 뒤에 지도를 연다.
+        if (!askedLocation && !hasLocation()) {
+            askedLocation = true
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), 1)
+            return
         }
+        openMapOnStart = false
+        mapArea.post { openMap() }
     }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        openMapOnStart = false
+        mapArea.post { openMap() }
+    }
+
+    private fun hasLocation() =
+        checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
 
     override fun onStop() {
         panel.hide()

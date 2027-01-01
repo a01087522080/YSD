@@ -14,6 +14,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 오른쪽 시계·음악 패널.
@@ -24,8 +27,11 @@ class SidePanel(private val context: Context) {
     private val windowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val music = MusicController(context, ::render)
+    private val weather = WeatherController(context, ::renderWeather)
     private var root: View? = null
 
+    private lateinit var weatherText: TextView
+    private lateinit var dustText: TextView
     private lateinit var art: ImageView
     private lateinit var title: TextView
     private lateinit var artist: TextView
@@ -44,11 +50,13 @@ class SidePanel(private val context: Context) {
         windowManager.addView(view, params)
         root = view
         music.start()
+        weather.start()
     }
 
     fun hide() {
         val view = root ?: return
         music.stop()
+        weather.stop()
         windowManager.removeView(view)
         root = null
     }
@@ -64,9 +72,23 @@ class SidePanel(private val context: Context) {
         if (state.art != null) art.setImageBitmap(state.art)
         else art.setImageResource(R.drawable.ic_music)
         playPause.setImageResource(
-            if (state.playing) android.R.drawable.ic_media_pause
-            else android.R.drawable.ic_media_play
+            if (state.playing) R.drawable.ic_pause
+            else R.drawable.ic_play
         )
+    }
+
+    private fun renderWeather(state: Weather?) {
+        if (state == null) {
+            weatherText.text = "날씨 확인 중"
+            dustText.text = ""
+            return
+        }
+        weatherText.text = "${state.temperature}° ${describe(state.code, state.isDay)}"
+        val grade = dustGrade(state.pm10, state.pm25)
+        val stale = System.currentTimeMillis() - state.fetchedAt > STALE_MS
+        val time = SimpleDateFormat("H:mm", Locale.KOREA).format(Date(state.fetchedAt))
+        dustText.text = "미세먼지 ${DUST_NAMES[grade]}" + if (stale) " ($time)" else ""
+        dustText.setTextColor(DUST_COLORS[grade])
     }
 
     private fun build(): View = LinearLayout(context).apply {
@@ -78,6 +100,10 @@ class SidePanel(private val context: Context) {
         addView(clock("a", 14f))
         addView(clock("h:mm", 46f))
         addView(clock("M월 d일 EEEE", 15f))
+        weatherText = label(19f)
+        dustText = label(14f)
+        addView(weatherText, rowParams(16))
+        addView(dustText, rowParams(2))
         addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
 
         art = ImageView(context).apply {
@@ -96,17 +122,17 @@ class SidePanel(private val context: Context) {
         addView(title, rowParams(8))
         addView(artist, rowParams(2))
 
-        playPause = mediaButton(android.R.drawable.ic_media_play, "재생 또는 정지") {
+        playPause = mediaButton(R.drawable.ic_play, "재생 또는 정지") {
             music.playPause()
         }
         addView(LinearLayout(context).apply {
             addView(
-                mediaButton(android.R.drawable.ic_media_previous, "이전 곡") { music.previous() },
+                mediaButton(R.drawable.ic_previous, "이전 곡") { music.previous() },
                 buttonParams()
             )
             addView(playPause, buttonParams())
             addView(
-                mediaButton(android.R.drawable.ic_media_next, "다음 곡") { music.next() },
+                mediaButton(R.drawable.ic_next, "다음 곡") { music.next() },
                 buttonParams()
             )
         }, rowParams(8))
@@ -144,11 +170,13 @@ class SidePanel(private val context: Context) {
         ImageButton(context).apply {
             setImageResource(icon)
             setBackgroundColor(Color.TRANSPARENT)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(10), dp(14), dp(10), dp(14))
             contentDescription = description
             setOnClickListener { onClick() }
         }
 
-    private fun buttonParams() = LinearLayout.LayoutParams(0, dp(60), 1f)
+    private fun buttonParams() = LinearLayout.LayoutParams(0, dp(72), 1f)
 
     private fun rowParams(top: Int) = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -156,4 +184,15 @@ class SidePanel(private val context: Context) {
     ).apply { topMargin = dp(top) }
 
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
+
+    private companion object {
+        const val STALE_MS = 60 * 60 * 1000L
+        val DUST_NAMES = listOf("좋음", "보통", "나쁨", "매우 나쁨")
+        val DUST_COLORS = listOf(
+            Color.rgb(133, 183, 235),
+            Color.rgb(151, 196, 89),
+            Color.rgb(239, 159, 39),
+            Color.rgb(240, 149, 149)
+        )
+    }
 }
