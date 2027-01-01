@@ -61,10 +61,15 @@ object LauncherOverlay {
     }
 }
 
-/** 지도를 여는 방식. 기본은 맨 위까지 채우기다. */
+/** 지도를 여는 방식. 기본은 지도 버튼이 모두 보이는 작은 창이다. */
 class MapMode(context: Context) {
     private val prefs = context.getSharedPreferences("map", Context.MODE_PRIVATE)
     var fillTop: Boolean
-        get() = prefs.getBoolean("fill_top", true)
-        set(value) = prefs.edit().putBoolean("fill_top", value).apply()
+        get() = prefs.getBoolean(KEY, false)
+        set(value) = prefs.edit().putBoolean(KEY, value).apply()
+
+    private companion object {
+        // 0.7까지의 "fill_top" 저장값은 이어받지 않는다.
+        const val KEY = "fill_top_choice"
+    }
 }
