@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">차량 런처 시험판</string>
+    <string name="app_name">차량 런처</string>
     <string name="music_access">차량 런처 음악 표시</string>
     <string name="dock_service">차량 런처 하단 바</string>
     <string name="dock_service_description">런처가 보이는 동안 박스의 하단 바 위에 런처의 앱 바를 표시합니다. 화면 내용은 읽지 않습니다.</string>

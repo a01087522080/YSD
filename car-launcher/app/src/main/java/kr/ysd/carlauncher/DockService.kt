@@ -20,11 +20,9 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextClock
-import android.widget.TextView
 
 /**
- * 박스의 하단 바 위에 우리 앱 바를, 상태 표시줄 위에 날짜 줄을 덮는다.
+ * 박스의 하단 바 위에 우리 앱 바를 덮는다.
  * 시스템 바보다 위에 그릴 수 있는 일반 앱 창은 접근성 창뿐이라 접근성 서비스를 쓴다.
  * 화면 내용이나 이벤트는 받지 않는다.
  */
@@ -32,8 +30,6 @@ class DockService : AccessibilityService() {
 
     private val windowManager by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
     private var root: View? = null
-    private var top: View? = null
-    private var topRightView: TextView? = null
 
     override fun onServiceConnected() {
         instance = this
@@ -52,73 +48,31 @@ class DockService : AccessibilityService() {
     private fun update() {
         hide()
         if (!launcherVisible) return
-        val topHeight = statusBarHeight()
-        if (topHeight > 0) {
-            top = buildTop().also {
-                windowManager.addView(
-                    it,
-                    barParams(topHeight, Gravity.TOP, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
-                )
-            }
-        }
         val height = systemBarHeight()
         if (height > 0) {
             root = build(height).also {
-                windowManager.addView(it, barParams(height, Gravity.BOTTOM, 0))
+                windowManager.addView(it, barParams(height))
             }
         }
     }
 
-    private fun barParams(height: Int, edge: Int, extraFlags: Int) =
+    private fun barParams(height: Int) =
         WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             height,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            extraFlags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.OPAQUE
         ).apply {
-            gravity = edge or Gravity.START
+            gravity = Gravity.BOTTOM or Gravity.START
             if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
         }
 
     private fun hide() {
-        top?.let { windowManager.removeView(it) }
-        top = null
-        topRightView = null
         root?.let { windowManager.removeView(it) }
         root = null
-    }
-
-    private fun statusBarHeight(): Int {
-        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
-        return if (id == 0) 0 else resources.getDimensionPixelSize(id)
-    }
-
-    private fun buildTop(): View {
-        val date = TextClock(this).apply {
-            format12Hour = "M월 d일 EEEE"
-            format24Hour = "M월 d일 EEEE"
-        }
-        val right = TextView(this).apply {
-            text = topRightText
-            setTextColor(topRightColor)
-        }
-        topRightView = right
-        date.setTextColor(Color.WHITE)
-        return LinearLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
-            listOf(date to 0.7f, right to 0.3f).forEach { (view, weight) ->
-                view.textSize = 14f
-                view.gravity = Gravity.CENTER
-                view.includeFontPadding = false
-                addView(
-                    view,
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight)
-                )
-            }
-        }
     }
 
     @Suppress("DEPRECATION")
@@ -129,23 +83,11 @@ class DockService : AccessibilityService() {
     }
 
     private fun build(height: Int): View {
-        val waveHeight = height / 5
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
-            addView(
-                WaveView(context),
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, waveHeight)
-            )
-            addView(buildIcons(height - waveHeight))
-        }
-    }
-
-    private fun buildIcons(height: Int): View {
         val store = DockApps(this)
         val apps = store.load().take(DockApps.MAX)
         return LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.BLACK)
             addView(
                 slot(height, getDrawable(R.drawable.ic_apps), "전체 앱", true) {
                     openSafely(Intent(this@DockService, AppsActivity::class.java))
@@ -218,18 +160,7 @@ class DockService : AccessibilityService() {
     companion object {
         private var instance: DockService? = null
         private var launcherVisible = false
-        private var topRightText: CharSequence = ""
-        private var topRightColor = Color.WHITE
-        private const val ICON_RATIO = 0.8f
-
-        fun setTopRight(text: CharSequence, color: Int) {
-            topRightText = text
-            topRightColor = color
-            instance?.topRightView?.let {
-                it.text = text
-                it.setTextColor(color)
-            }
-        }
+        private const val ICON_RATIO = 0.68f
 
         fun setLauncherVisible(visible: Boolean) {
             launcherVisible = visible

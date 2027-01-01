@@ -3,6 +3,7 @@ package kr.ysd.carlauncher
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
 import android.os.Handler
@@ -27,22 +28,50 @@ data class Weather(
 /** Open-Meteo에서 현재 위치의 날씨와 미세먼지 예측값을 30분마다 받아 온다. */
 class WeatherController(
     private val context: Context,
-    private val onChange: (Weather?) -> Unit
+    private val onChange: (Weather?) -> Unit,
+    private val onPlace: (String) -> Unit
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val refreshTask = Runnable { refresh() }
     private var running = false
     private var last: Weather? = null
+    private var place = ""
+    private val placeTask = Runnable { refreshPlace() }
 
     fun start() {
         running = true
         onChange(last)
+        onPlace(place)
         refresh()
+        refreshPlace()
     }
 
     fun stop() {
         running = false
         main.removeCallbacks(refreshTask)
+        main.removeCallbacks(placeTask)
+    }
+
+    private fun refreshPlace() {
+        main.removeCallbacks(placeTask)
+        main.postDelayed(placeTask, PLACE_MS)
+        val location = lastLocation() ?: return
+        network.execute {
+            val lines = try {
+                @Suppress("DEPRECATION")
+                Geocoder(context, Locale.KOREA)
+                    .getFromLocation(location.latitude, location.longitude, 5)
+                    .orEmpty().mapNotNull { it.getAddressLine(0) }
+            } catch (e: Exception) {
+                Log.w("CarLauncher", "place lookup failed", e)
+                emptyList()
+            }
+            val name = shortPlace(lines) ?: return@execute
+            main.post {
+                place = name
+                if (running) onPlace(name)
+            }
+        }
     }
 
     private fun refresh() {
@@ -118,9 +147,19 @@ class WeatherController(
 
     private companion object {
         const val REFRESH_MS = 30 * 60 * 1000L
+        const val PLACE_MS = 2 * 60 * 1000L
         const val RETRY_MS = 60 * 1000L
         val network = Executors.newSingleThreadExecutor()
     }
+}
+
+/** 주소 여러 줄에서 "함평군 대동면"처럼 읍면동까지의 짧은 이름을 고른다. */
+fun shortPlace(lines: List<String>): String? {
+    val area = Regex("[가-힣][가-힣0-9]*(시|군|구|읍|면|동)")
+    val names = lines.map { line -> line.split(' ').filter { area.matches(it) } }
+        .filter { it.isNotEmpty() }
+    val best = names.firstOrNull { it.last().last() in "읍면동" } ?: names.firstOrNull()
+    return best?.takeLast(2)?.joinToString(" ")
 }
 
 /** WMO 날씨 코드를 짧은 한글로 바꾼다. */

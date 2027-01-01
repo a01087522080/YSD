@@ -7,12 +7,14 @@ import android.content.res.ColorStateList
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -33,7 +35,7 @@ class SidePanel(private val context: Context) {
     private val windowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val music = MusicController(context, ::render)
-    private val weather = WeatherController(context, ::renderWeather)
+    private val weather = WeatherController(context, ::renderWeather) { placeText.text = it }
     private var root: View? = null
     private val main = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
@@ -46,6 +48,7 @@ class SidePanel(private val context: Context) {
     }
 
     private lateinit var weatherText: TextView
+    private lateinit var placeText: TextView
     private lateinit var dustText: TextView
     private lateinit var art: ImageView
     private lateinit var title: TextView
@@ -53,16 +56,19 @@ class SidePanel(private val context: Context) {
     private lateinit var progress: ProgressBar
     private lateinit var playPause: ImageButton
 
-    fun show(width: Int) {
+    fun show(width: Int, embedded: Boolean) {
         if (root != null) return
-        val view = build()
+        val view = build(embedded)
         val params = WindowManager.LayoutParams(
             width,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.OPAQUE
-        ).apply { gravity = Gravity.END or Gravity.TOP }
+        ).apply {
+            gravity = Gravity.END or Gravity.TOP
+            if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = WindowInsets.Type.navigationBars()
+        }
         windowManager.addView(view, params)
         root = view
         music.start()
@@ -107,28 +113,32 @@ class SidePanel(private val context: Context) {
         val time = SimpleDateFormat("H:mm", Locale.KOREA).format(Date(state.fetchedAt))
         dustText.text = "미세먼지 ${DUST_NAMES[grade]}" + if (stale) " ($time)" else ""
         dustText.setTextColor(DUST_COLORS[grade])
-        DockService.setTopRight(dustText.text, DUST_COLORS[grade])
     }
 
-    private fun build(): View = LinearLayout(context).apply {
+    /** 시계, 날씨, 곡 정보, 조작 버튼 네 묶음을 같은 간격으로 놓는다. */
+    private fun build(embedded: Boolean): View = LinearLayout(context).apply {
+        val needsDock = !DockService.isEnabled(context)
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setBackgroundColor(Color.BLACK)
-        setPadding(dp(8), dp(32), dp(8), dp(10))
+        // 작은 창 방식에서는 맨 위에 시스템 상태 표시가 겹쳐 나온다.
+        setPadding(dp(8), dp(if (embedded) 14 else 30), dp(8), dp(12))
 
         addView(clock("a", 14f))
         addView(clock("h:mm", 58f).apply {
             typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
             includeFontPadding = false
         })
-        // 하단 바를 켜면 날짜와 미세먼지는 맨 윗줄에 나온다.
-        val topBar = DockService.isEnabled(context)
-        if (!topBar) addView(clock("M월 d일 EEEE", 15f))
-        weatherText = label(19f)
+        addView(clock("M월 d일 EEEE", 15f), rowParams(4))
+        addSpace()
+
+        weatherText = label(20f)
+        placeText = label(14f).apply { setTextColor(Color.LTGRAY) }
         dustText = label(14f)
-        addView(weatherText, rowParams(16))
-        if (!topBar) addView(dustText, rowParams(2))
-        addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+        addView(weatherText)
+        addView(placeText, rowParams(4))
+        addView(dustText, rowParams(4))
+        addSpace()
 
         art = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -140,19 +150,20 @@ class SidePanel(private val context: Context) {
             contentDescription = "음악 앱 열기"
             setOnClickListener { music.openApp() }
         }
-        addView(art, LinearLayout.LayoutParams(dp(160), dp(160)))
-        title = label(16f).apply { setOnClickListener { music.openApp() } }
+        val artSize = dp(if (needsDock) 110 else if (embedded) 172 else 140)
+        addView(art, LinearLayout.LayoutParams(artSize, artSize))
+        title = label(17f).apply { setOnClickListener { music.openApp() } }
         artist = label(13f).apply { setTextColor(Color.LTGRAY) }
-        addView(title, rowParams(8))
-        addView(artist, rowParams(2))
+        addView(title, rowParams(10))
+        addView(artist, rowParams(4))
+        addSpace()
 
         progress = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = PROGRESS_MAX
             progressTintList = ColorStateList.valueOf(Color.WHITE)
             progressBackgroundTintList = ColorStateList.valueOf(Color.GRAY)
         }
-        addView(progress, LinearLayout.LayoutParams(dp(160), dp(6)).apply { topMargin = dp(10) })
-
+        addView(progress, LinearLayout.LayoutParams(dp(172), dp(6)))
         playPause = mediaButton(R.drawable.ic_play, "재생 또는 정지") {
             music.playPause()
         }.apply {
@@ -173,19 +184,23 @@ class SidePanel(private val context: Context) {
                 mediaButton(R.drawable.ic_next, "다음 곡") { music.next() },
                 buttonParams()
             )
-        }, rowParams(8))
-        addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+        }, rowParams(10))
 
-        // 하단 바를 켜면 전체 앱 버튼이 그쪽에 있으므로 여기서는 뺀다.
-        if (!topBar) {
-            addView(wideButton("하단 바 바꾸기", 48) {
+        if (!embedded) {
+            addView(wideButton("지도 맨 위까지 채우기", 42) { MapHost.setUp(context) }, rowParams(8))
+        }
+        if (needsDock) {
+            addView(wideButton("하단 바 바꾸기", 42) {
                 context.openSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }, rowParams(0))
-            addView(wideButton("전체 앱", 56) {
+            }, rowParams(6))
+            addView(wideButton("전체 앱", 48) {
                 context.openSafely(Intent(context, AppsActivity::class.java))
             }, rowParams(6))
         }
     }
+
+    private fun LinearLayout.addSpace() =
+        addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
 
     private fun wideButton(name: String, heightDp: Int, onClick: () -> Unit) =
         label(16f).apply {

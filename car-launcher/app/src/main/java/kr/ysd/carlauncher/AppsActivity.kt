@@ -75,6 +75,11 @@ class AppsActivity : Activity() {
     }
 
     private fun launch(app: ResolveInfo) {
+        if (app.activityInfo.packageName == NAVER_MAP) {
+            openSafely(Intent(this, MainActivity::class.java))
+            finish()
+            return
+        }
         openSafely(
             Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)
