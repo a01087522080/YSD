@@ -30,16 +30,10 @@ object LauncherOverlay {
         update()
     }
 
-    /** 접근성 서비스가 켜지거나 꺼지면 창을 그 서비스 기준으로 다시 만든다. */
+    /** 하단 바가 켜지거나 꺼지면 패널의 버튼 구성을 다시 만든다. */
     fun rebuild() {
         setShown(false)
         update()
-    }
-
-    /** 접근성 창은 서비스가 살아 있을 때 떼어 내야 한다. */
-    fun beforeDisconnect() {
-        mapInFront = false
-        setShown(false)
     }
 
     private fun update() {

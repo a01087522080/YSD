@@ -31,6 +31,7 @@ class DockService : AccessibilityService() {
 
     private val windowManager by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
     private var root: View? = null
+    private var statusCover: View? = null
 
     override fun onServiceConnected() {
         instance = this
@@ -41,8 +42,8 @@ class DockService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         hide()
-        LauncherOverlay.beforeDisconnect()
         instance = null
+        LauncherOverlay.setMapInFront(false)
         LauncherOverlay.rebuild()
         return super.onUnbind(intent)
     }
@@ -64,6 +65,9 @@ class DockService : AccessibilityService() {
     private fun update() {
         hide()
         if (!shown) return
+        statusCover = View(this).apply { setBackgroundColor(Color.BLACK) }.also {
+            windowManager.addView(it, statusCoverParams())
+        }
         val height = systemBarHeight()
         if (height > 0) {
             root = build(height).also {
@@ -72,9 +76,23 @@ class DockService : AccessibilityService() {
         }
     }
 
-    private fun barParams(height: Int) =
+    /** 패널 위에 겹치는 LTE 표시를 가린다. */
+    private fun statusCoverParams(): WindowManager.LayoutParams {
+        val screen = resources.displayMetrics
+        val width = (screen.widthPixels * (1 - LauncherOverlay.MAP_RATIO)).toInt()
+        val height = (STATUS_COVER_DP * screen.density).toInt()
+        return overlayParams(width, height, Gravity.TOP or Gravity.END).apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+    }
+
+    private fun barParams(height: Int) = overlayParams(
+        WindowManager.LayoutParams.MATCH_PARENT, height, Gravity.BOTTOM or Gravity.START
+    )
+
+    private fun overlayParams(width: Int, height: Int, edge: Int) =
         WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
+            width,
             height,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -82,11 +100,13 @@ class DockService : AccessibilityService() {
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.OPAQUE
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.START
+            gravity = edge
             if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
         }
 
     private fun hide() {
+        statusCover?.let { windowManager.removeView(it) }
+        statusCover = null
         root?.let { windowManager.removeView(it) }
         root = null
     }
@@ -178,9 +198,7 @@ class DockService : AccessibilityService() {
         private var shown = false
         var onConnected: (() -> Unit)? = null
         val isConnected get() = instance != null
-
-        /** 접근성 창을 띄울 수 있는 WindowManager. 서비스가 꺼져 있으면 null. */
-        val overlayWindows: WindowManager? get() = instance?.windowManager
+        private const val STATUS_COVER_DP = 28
         private const val ICON_RATIO = 0.68f
 
         fun setShown(visible: Boolean) {
