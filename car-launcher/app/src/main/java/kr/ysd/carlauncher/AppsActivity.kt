@@ -29,7 +29,21 @@ class AppsActivity : Activity() {
             verticalSpacing = dp(12)
             adapter = AppsAdapter(apps)
             setOnItemClickListener { _, _, position, _ ->
-                launch(apps[position])
+                choose(apps[position])
+            }
+        }
+        val slot = intent.getIntExtra(EXTRA_SLOT, NO_SLOT)
+        val store = DockApps(this)
+        val header = TextView(this).apply {
+            textSize = 17f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setPadding(0, dp(14), 0, dp(14))
+            if (slot in store.load().indices) {
+                text = "바꿀 앱을 고르세요 · 여기를 누르면 이 자리에서 뺍니다"
+                setOnClickListener { store.remove(slot); finish() }
+            } else {
+                text = "하단 바에 넣을 앱을 고르세요"
             }
         }
         // Open-Meteo와 CAMS 데이터를 쓰려면 출처를 밝혀야 한다.
@@ -44,9 +58,20 @@ class AppsActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.BLACK)
             fitsSystemWindows = true
+            if (slot != NO_SLOT) addView(header)
             addView(grid, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             addView(credit)
         })
+    }
+
+    private fun choose(app: ResolveInfo) {
+        val slot = intent.getIntExtra(EXTRA_SLOT, NO_SLOT)
+        if (slot == NO_SLOT) {
+            launch(app)
+        } else {
+            DockApps(this).set(slot, app.activityInfo.packageName)
+            finish()
+        }
     }
 
     private fun launch(app: ResolveInfo) {
@@ -59,6 +84,16 @@ class AppsActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    override fun onStop() {
+        super.onStop()
+        finish()
+    }
+
+    companion object {
+        const val EXTRA_SLOT = "slot"
+        private const val NO_SLOT = -1
+    }
 
     private inner class AppsAdapter(private val apps: List<ResolveInfo>) : BaseAdapter() {
         override fun getCount() = apps.size

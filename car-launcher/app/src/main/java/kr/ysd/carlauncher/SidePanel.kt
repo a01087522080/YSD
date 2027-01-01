@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -138,15 +139,27 @@ class SidePanel(private val context: Context) {
         }, rowParams(8))
         addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
 
-        addView(label(17f).apply {
-            text = "전체 앱"
+        // 하단 바를 켜면 전체 앱 버튼이 그쪽에 있으므로 여기서는 뺀다.
+        if (!DockService.isEnabled(context)) {
+            addView(wideButton("하단 바 바꾸기", 48) {
+                context.openSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }, rowParams(0))
+            addView(wideButton("전체 앱", 56) {
+                context.openSafely(Intent(context, AppsActivity::class.java))
+            }, rowParams(6))
+        }
+    }
+
+    private fun wideButton(name: String, heightDp: Int, onClick: () -> Unit) =
+        label(16f).apply {
+            text = name
+            minHeight = dp(heightDp)
             background = GradientDrawable().apply {
                 setColor(Color.rgb(44, 44, 44))
                 cornerRadius = dp(12).toFloat()
             }
-            setOnClickListener { context.openSafely(Intent(context, AppsActivity::class.java)) }
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(60)))
-    }
+            setOnClickListener { onClick() }
+        }
 
     private fun clock(pattern: String, size: Float) = TextClock(context).apply {
         format12Hour = pattern
