@@ -23,7 +23,14 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+      # 같은 키로 서명해야 기존 앱을 지우지 않고 업데이트할 수 있다.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: car-launcher-debug-key
       - name: Build debug APK
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
