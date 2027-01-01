@@ -1,6 +1,7 @@
 package kr.ysd.carlauncher
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -13,11 +14,21 @@ object LauncherOverlay {
     private val main = Handler(Looper.getMainLooper())
     private val hideTask = Runnable { setShown(false) }
     private var panel: SidePanel? = null
+    private var cover: CaptionCover? = null
+    private var mapWindow: Rect? = null
     private var launcherVisible = false
     private var mapInFront = false
 
     fun init(context: Context) {
-        if (panel == null) panel = SidePanel(context.applicationContext)
+        if (panel != null) return
+        panel = SidePanel(context.applicationContext)
+        cover = CaptionCover(context.applicationContext)
+    }
+
+    /** 지도를 작은 창으로 연 자리. 전체 화면으로 열면 null. */
+    fun setMapWindow(bounds: Rect?) {
+        mapWindow = bounds
+        update()
     }
 
     fun setLauncherVisible(visible: Boolean) {
@@ -48,8 +59,10 @@ object LauncherOverlay {
         if (shown && Settings.canDrawOverlays(side.context)) {
             val screen = side.context.resources.displayMetrics.widthPixels
             side.show((screen * (1 - MAP_RATIO)).toInt())
+            mapWindow?.let { cover?.show(it) } ?: cover?.hide()
         } else {
             side.hide()
+            cover?.hide()
         }
         DockService.setShown(shown)
     }

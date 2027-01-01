@@ -107,6 +107,7 @@ class MainActivity : Activity() {
         if (!MapMode(this).fillTop || !DockService.isEnabled(this)) {
             openMapInWindow()
         } else if (DockService.isConnected) {
+            LauncherOverlay.setMapWindow(null)
             start(Rect(), FULLSCREEN)
         } else {
             // 시동 직후에는 서비스가 늦게 켜진다.
@@ -117,9 +118,9 @@ class MainActivity : Activity() {
 
     private fun openMapInWindow() {
         val pos = IntArray(2).also { mapArea.getLocationOnScreen(it) }
-        start(
-            Rect(pos[0], pos[1], pos[0] + mapArea.width, pos[1] + mapArea.height), FREEFORM
-        )
+        val bounds = Rect(pos[0], pos[1], pos[0] + mapArea.width, pos[1] + mapArea.height)
+        LauncherOverlay.setMapWindow(bounds)
+        start(bounds, FREEFORM)
     }
 
     private fun start(bounds: Rect, windowingMode: Int) {

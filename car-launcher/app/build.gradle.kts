@@ -10,8 +10,8 @@ android {
         applicationId = "kr.ysd.carlauncher"
         minSdk = 29
         targetSdk = 33
-        versionCode = 9
-        versionName = "0.9-test"
+        versionCode = 10
+        versionName = "0.10-test"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
