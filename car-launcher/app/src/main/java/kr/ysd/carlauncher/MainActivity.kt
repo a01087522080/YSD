@@ -113,8 +113,7 @@ class MainActivity : Activity() {
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val pos = IntArray(2).also { mapArea.getLocationOnScreen(it) }
-        // 위쪽 상태 표시줄 자리까지 지도를 넓힌다.
-        val bounds = Rect(pos[0], 0, pos[0] + mapArea.width, pos[1] + mapArea.height)
+        val bounds = Rect(pos[0], pos[1], pos[0] + mapArea.width, pos[1] + mapArea.height)
         val options = ActivityOptions.makeBasic().setLaunchBounds(bounds).toBundle()
         // 공개 API에는 창 모드 지정이 없어 시스템이 읽는 키를 직접 넣는다. 5 = 자유 형식 창.
         options.putInt("android.activity.windowingMode", 5)

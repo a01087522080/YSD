@@ -3,11 +3,13 @@ package kr.ysd.carlauncher
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.SystemClock
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 
@@ -18,6 +20,7 @@ data class MusicState(
     val allowed: Boolean,
     val title: String? = null,
     val artist: String? = null,
+    val app: String? = null,
     val art: Bitmap? = null,
     val playing: Boolean = false
 )
@@ -74,6 +77,19 @@ class MusicController(
         current?.transportControls?.skipToNext()
     }
 
+    /** 재생 위치(0~1). 길이를 알 수 없으면 null. */
+    fun progress(): Float? {
+        val controller = current ?: return null
+        val duration = controller.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0
+        val state = controller.playbackState ?: return null
+        if (duration <= 0) return null
+        val elapsed =
+            if (isPlaying(controller)) SystemClock.elapsedRealtime() - state.lastPositionUpdateTime
+            else 0
+        val position = state.position + elapsed * state.playbackSpeed
+        return (position / duration).coerceIn(0f, 1f)
+    }
+
     fun openApp() {
         if (!allowed) {
             context.openSafely(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -97,11 +113,19 @@ class MusicController(
                 allowed = allowed,
                 title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
                 artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST),
+                app = current?.let { appName(it.packageName) },
                 art = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                     ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART),
                 playing = current?.let { isPlaying(it) } ?: false
             )
         )
+    }
+
+    private fun appName(packageName: String): String? = try {
+        val info = context.packageManager.getApplicationInfo(packageName, 0)
+        context.packageManager.getApplicationLabel(info).toString()
+    } catch (e: PackageManager.NameNotFoundException) {
+        null
     }
 
     private fun isPlaying(controller: MediaController) =
